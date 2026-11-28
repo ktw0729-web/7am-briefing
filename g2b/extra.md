@@ -1,4 +1,4 @@
-# 나라장터 사전규격·낙찰·계약 (대전광역시 전체 + 조달청 본청(지방청 제외) SI·SM·IT + 대형 SI·SM 30억 이상, 용역·공사) — 최근 7일, 조회 2026-11-28 11:12 KST
+# 나라장터 사전규격·낙찰·계약 (대전광역시 전체 + 조달청 본청(지방청 제외) SI·SM·IT + 대형 SI·SM 30억 이상, 용역·공사) — 최근 7일, 조회 2026-11-29 05:00 KST
 
 ## 사전규격 (RFP 초안·규격서) — 용역 (34건)
 - [행정안전부 국가정보자원관리원 대구센터] [SM] 대구센터 클라우드 인프라 운영·유지관리(2027년~2028년) 사업 / 번호 R26BD00306672 / 28,280,079,640원 / 등록 2026-11-25 17:21:51 / 의견마감 2026-11-30 23:59:00 / https://www.g2b.go.kr/pn/pnz/pnza/UntyAtchFile/downloadFile.do?bfSpecRegNo=R26BD00306672&fileType=BFDTL&fileSeq=1 / https://www.g2b.go.kr/pn/pnz/pnza/UntyAtchFile/downloadFile.do?bfSpecRegNo=R26BD00306672&fileType=BFDTL&fileSeq=2
@@ -47,10 +47,9 @@
 ## 낙찰 결과 — 공사 (0건)
 - 해당 건 없음
 
-## 계약 체결 — 용역 (2건)
-- [한국항공우주연구원] [SI] 해외지상국 관제,수신시스템 H/W 및 S/W 개발 / 번호 R26TE20329921 / 7,833,500,000원 / 체결 2026-11-27 / 업체 문소프트 주식회사, 위더스 주식회사 / http://www.g2b.go.kr / https://www.g2b.go.kr/link/FIUA027_01/single/?ctrtNo=R25TA01240080&ctrtChgOrd=01&prcmBsneSeCd=조070003&srchName=ctrtCrst&openUrl=Y
-- [재단법인 충북과학기술혁신원] [SI] 증평군 스마트 관광플랫폼 및 특화서비스 구축 용역 / 번호 R26TE20332020 / 3,417,500,000원 / 체결 2026-11-25 / 업체 대영유비텍 주식회사, 주식회사 코아아이티, 주식회사 에이치투테크 / http://www.g2b.go.kr / https://www.g2b.go.kr/link/FIUA027_01/single/?ctrtNo=R26TA01544093&ctrtChgOrd=01&prcmBsneSeCd=조070003&srchName=ctrtCrst&openUrl=Y
+## 계약 체결 — 용역 (0건)
+- 해당 건 없음
 
-## 계약 체결 — 공사 (1건)
-- [대전광역시] 둔산동 근로자종합복지회관 옥상방수공사 / 번호 R26TE20268376 / 15,534,140원 / 체결 2026-11-26 / 업체 주식회사 예운 / http://www.g2b.go.kr / https://www.g2b.go.kr/link/FIUA027_01/single/?ctrtNo=R26TA02343462&ctrtChgOrd=01&prcmBsneSeCd=조070004&srchName=ctrtCrst&openUrl=Y
+## 계약 체결 — 공사 (0건)
+- 해당 건 없음
 
