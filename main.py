@@ -92,6 +92,8 @@ def main():
     ap.add_argument("--illust-only", action="store_true", help="일러스트만 만들어 보고 종료(테스트)")
     ap.add_argument("--no-aiphoto", action="store_true", help="Cloudflare AI 장면 이미지 끄기")
     ap.add_argument("--aiphoto-only", action="store_true", help="AI 장면 이미지와 카드만 만들어 cards 브랜치에 올리고 종료(테스트)")
+    ap.add_argument("--no-article", action="store_true", help="웹페이지용 자세한 기사(원문 본문 기반) 끄기")
+    ap.add_argument("--article-only", action="store_true", help="자세한 기사만 만들어 out/에 테스트 페이지로 저장하고 종료(테스트, artifact로 확인)")
     a = ap.parse_args()
 
     if a.stage == "publish":
@@ -138,6 +140,20 @@ def main():
                   ensure_ascii=False, indent=1)
     issues = data["issues"]
     total = len(issues)
+
+    # 웹페이지용 '자세한 기사': 원문 기사 본문을 읽고 다시 쓴다(카드뉴스·영상은 기존 요약 그대로). 실패해도 진행.
+    if not a.sample and not a.no_article and not a.aiphoto_only and not a.illust_only:
+        try:
+            import article
+            article.enrich(issues)
+            json.dump(data, open(f"{out}/issues.json", "w", encoding="utf-8"), ensure_ascii=False, indent=2)
+        except Exception as e:
+            print("자세한 기사 단계 실패(요약으로 대체):", e)
+    if a.article_only:
+        import sitepage
+        open(f"{out}/article_test.html", "w", encoding="utf-8").write(
+            sitepage.render(date_str, edition_name, data["intro"], issues, {}, cards.COLORS, "", "article_test"))
+        print("자세한 기사 테스트 페이지:", f"{out}/article_test.html"); return
 
     if a.illust_only:
         r = illust.make_all(issues, out, cards.COLORS); print(r)
