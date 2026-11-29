@@ -11,7 +11,7 @@ import os, io, re, base64, requests, concurrent.futures as cf
 MODEL = "@cf/black-forest-labs/flux-1-schnell"
 VISION = "@cf/meta/llama-4-scout-17b-16e-instruct"   # 글자 검사용(작게 줄인 이미지 1장, 수십 Neurons)
 STEPS = 4   # 1024x1024 한 장 약 170 Neurons -> 하루 3판 x 10건이어도 무료 한도 안
-MAX_TRIES = 3   # 글자가 보이면 다시 그리는 최대 횟수(첫 생성 포함)
+MAX_TRIES = 2   # 글자가 보이면 한 번 더 그린다(첫 생성 포함 2회. 3회면 하루 3판에서 무료 한도를 넘길 수 있음)
 # FLUX는 'no text' 같은 부정문을 잘 안 따르므로(오히려 글자를 떠올림) 글자 없는 구도를 긍정문으로 지시한다.
 STYLE = ("Photorealistic editorial news photograph, natural light, documentary style, realistic colors. "
          "Shot on an 85mm lens at f/1.8 with very shallow depth of field: the main subject is sharp and the "
@@ -53,6 +53,14 @@ def _clean(scene: str) -> str:
     s = re.sub(r",?\s*\b(no|without)\s+(any\s+)?(visible\s+)?(text|words?|letters?|numbers?|logos?|flags?|signs?)\b[^,.;]*", "", s, flags=re.I)
     return re.sub(r"\s{2,}", " ", s).strip(" ,.")
 
+def _no_korea(s: str) -> str:
+    """재생성용: 'in South Korea'·'Korean' 같은 단서가 한글 간판을 불러오므로 뺀다."""
+    s = re.sub(r"\b(Seoul|Busan|Incheon|Daejeon|Daegu|Gwangju|Ulsan)\b,?\s*", "", s, flags=re.I)
+    s = re.sub(r",?\s*\b(in|across|of)\s+(South\s+)?Korea(n)?\b", "", s, flags=re.I)
+    s = re.sub(r",\s*(South\s+)?Korea\b", "", s, flags=re.I)
+    s = re.sub(r"\b(South\s+)?Korean\s+", "", s, flags=re.I)
+    return re.sub(r"\s{2,}", " ", s).strip(" ,.")
+
 def _run(model: str, payload: dict, timeout=120) -> dict:
     url = f"https://api.cloudflare.com/client/v4/accounts/{os.environ['CF_ACCOUNT_ID']}/ai/run/{model}"
     r = requests.post(url, headers={"Authorization": f"Bearer {os.environ['CF_API_TOKEN']}"}, json=payload, timeout=timeout)
@@ -87,9 +95,9 @@ def _small_b64(path: str) -> str:
 
 def has_text(path: str):
     """이미지에 글자(간판·화면 글씨·깨진 글자 포함)가 보이면 True, 없으면 False, 검사 실패면 None."""
-    q = ("Look carefully at this photo. Is there ANY visible writing in it: letters, characters, words, numbers, "
-         "Korean/Hangul or other script, including garbled or fake-looking text on signs, boards, screens, banners, "
-         "clothing or papers? Ignore shapes that are completely blurred and unreadable. "
+    q = ("Look at this photo. Does it contain noticeable writing that a viewer would see as text: letters, words, "
+         "numbers, Korean/Hangul or other script, including garbled or fake-looking characters on signs, boards, "
+         "screens, banners or papers? Ignore tiny markings on small parts and shapes too blurred to look like characters. "
          "Answer with exactly one word: YES or NO.")
     try:
         res = _run(VISION, {"messages": [{"role": "user", "content": [
@@ -111,13 +119,13 @@ def _make(i: int, scene: str, outdir: str) -> str:
     dest = os.path.join(outdir, f"ai{i:02d}.jpg")
     base = _clean(scene)
     for t in range(1, MAX_TRIES + 1):
-        prompt = f"{base}. {STYLE}" if t == 1 else f"{STRONG}{base}. {STYLE}"
+        prompt = f"{base}. {STYLE}" if t == 1 else f"{STRONG}{_no_korea(base)}. {STYLE}"
         _one(prompt, dest)
         txt = has_text(dest)
         print(f"AI 이미지 {i}: {t}번째 생성, 글자 검사={txt}")
         if txt is not True:
             return dest
-    print(f"AI 이미지 {i}: {MAX_TRIES}회 모두 글자 감지 -> 마지막 이미지 사용")
+    print(f"AI 이미지 {i}: {MAX_TRIES}회 모두 글자 감지 -> 마지막(클로즈업) 이미지 사용")
     return dest
 
 def make_all(issues: list, outdir: str, skip=()) -> dict:
