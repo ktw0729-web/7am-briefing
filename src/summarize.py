@@ -21,6 +21,7 @@ PROMPT = """아래는 지금 시점의 분야별 뉴스 헤드라인(언론사 �
 - 각 이슈: category(경제/산업/국제/기술/사회), title(20자 내외), subtitle(핵심 쟁점 한 줄, 40자 내외),
   summary(스레드용 2~3문장, 200자 이내), narration(음성용 구어체. 2~3개 단락으로 나누고 단락 사이는 빈 줄(\\n\\n)로 구분. 단락마다 하나의 포인트: 무슨 일/왜 중요한가/앞으로 볼 점. 전체 4~6문장),
   sources(참고한 언론사 이름 목록),
+  refs(이 이슈의 근거가 된 헤드라인 앞 괄호 안 번호 목록. 같은 사건을 다룬 헤드라인을 중요한 것부터 최대 6개, 예: [3, 17, 42]),
   photo_fit("high" 또는 "low". 일반 스톡 사진이 이슈 내용과 직접 맞을 때만 "high": 주식시장·증시, 특정 지역·건물·시설 풍경, 날씨·재난 현장 풍경, 에너지·교통·반도체 같은 산업·기술 장면. 정치·외교·통상 갈등·정부 발표·재판·사건사고·기업 실적·인물·제재 관련이면 "low". 애매하면 반드시 "low". 서울 전경 같은 엉뚱한 사진을 붙이는 것보다 사진을 생략하는 것이 낫다),
   image_keywords(photo_fit이 high일 때만 쓰는 사진 검색어. 이슈 내용과 직접 맞는 사진 검색어 영어 2~3개. 장소·주제를 구체적으로 쓰고 한국 이슈는 "South Korea"/"Seoul"/"Sejong" 등을 붙일 것. 예: 세종 청사 이전이면 ["Sejong city government complex Korea", "Korean government office building"], 증시면 ["stock market chart", "Seoul skyline"]. "government", "parliament", "flag" 같은 포괄 단어만 단독으로 쓰지 말 것(외국 국회·국기 사진이 나옴). 실존 인물·브랜드·로고·국기 금지),
   scene(모든 이슈에 작성. AI 이미지 생성용으로, 이 이슈를 상징하는 '사실적인 보도사진 같은 장면'을 영어 1~2문장으로 묘사. 일반적인 장소·사물·상황 위주로 쓰고 사람은 익명(뒷모습·원경)으로만. 한국 국내 이슈는 장면이 대한민국임이 드러나도록 반드시 "in South Korea"를 넣고 등장하는 사람은 "Korean"으로 명시하며 한국의 실제 환경으로 묘사할 것. 단, AI가 한글을 못 그려 깨진 글자가 생기므로 간판·안내판·전광판·현수막·피켓·화면·신문·서류처럼 글자가 들어가기 쉬운 사물이 화면에 나오지 않는 구도로 쓸 것(핵심 사물 클로즈업, 사람 뒷모습, 배경이 흐린 얕은 심도). 역·거리 장면이면 승강장 바닥·열차 옆면·사람들 뒷모습처럼 글자 없는 부분을 중심으로. 해외 이슈는 헤드라인에 나온 해당 지역의 장면으로 묘사할 것. 실존 인물, 특정 기관·기업의 실제 건물, 로고, 간판, 글자, 숫자, 국기는 넣지 말 것. 예: 기준금리 인상이면 "A calculator and a stack of coins on a bank counseling desk, close-up, soft office light", 폭설이면 "Snow-covered city street at dawn with cars driving slowly and pedestrians holding umbrellas")
@@ -97,16 +98,20 @@ def _claude(prompt: str) -> str:
     return "".join(b.text for b in msg.content if b.type == "text")
 
 def summarize(news: dict, n: int = 10, edition: str = "아침", edition_name: str = "브리핑", covered=()) -> dict:
-    lines = []
+    lines, flat = [], []
     for cat, items in news.items():
         for it in items:
-            lines.append(f"[{cat}] {it['title']}")
+            flat.append(it)
+            lines.append(f"[{cat}] ({len(flat)}) {it['title']}")
     now = datetime.now(ZoneInfo("Asia/Seoul"))
     today_kr = f"{now.year}년 {now.month}월 {now.day}일"
     prompt = PROMPT.format(today_kr=today_kr, n=n, edition=edition, edition_name=edition_name, covered=("; ".join(covered) or "없음"), headlines="\n".join(lines))
     text = (_gemini(prompt) if os.getenv("GEMINI_API_KEY") else _claude(prompt)).strip()
     text = text[text.find("{"): text.rfind("}") + 1]
     data = json.loads(text)
+    for x in data.get("issues", []):   # 웹페이지 '자세한 기사'용 원문 링크(article.py)
+        refs = [int(r) for r in (x.get("refs") or []) if str(r).strip().isdigit() and 1 <= int(r) <= len(flat)]
+        x["links"] = [flat[r - 1]["link"] for r in refs if flat[r - 1].get("link")]
     return _fix_dates(data, now)
 
 def _fix_dates(data, now):
