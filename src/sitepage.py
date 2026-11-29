@@ -35,7 +35,7 @@ h2{margin:0;font-size:22px;line-height:1.4;flex:1}
 .sub{color:#6b665e;margin:8px 0 16px 0;font-size:16px}
 figure{margin:0 0 18px}figure img{width:100%;display:block;border-radius:20px;background:#eee}
 p{margin:0 0 16px;font-size:17px}
-.src{font-size:13px;color:#8a847a;margin:0 0 30px}
+.src{font-size:13px;color:#8a847a;margin:0 0 30px}.src a{color:#8a847a;margin-right:6px}
 .credit{font-size:12px;color:#9a948a;margin:-8px 0 14px}
 footer{padding:28px 20px 60px;color:#8a847a;font-size:13px}
 .vid{display:inline-block;margin:10px 20px 0;background:#2F7DE1;color:#fff;padding:8px 14px;border-radius:999px;text-decoration:none;font-size:14px}
@@ -57,11 +57,16 @@ def render(date_str, edition_name, intro, issues, imgs, colors, base, dirname, v
     for i, x in enumerate(issues, 1):
         col = colors.get(x["category"], "#555")
         fig = f'<figure><img src="{imgs[i]}" alt="" loading="lazy"></figure>' if i in imgs else ""
-        ps = "".join(f"<p>{e(p)}</p>" for p in _paras(x.get("narration", "")))
-        src = ", ".join(x.get("sources", []))
+        # 웹페이지는 원문을 읽고 다시 쓴 '자세한 기사'(article.py)를 우선, 없으면 영상용 narration
+        ps = "".join(f"<p>{e(p)}</p>" for p in _paras(x.get("article") or x.get("narration", "")))
+        src = e(", ".join(x.get("sources", [])))
+        urls = x.get("article_urls") or []
+        if urls:
+            src += " · 원문: " + " ".join(
+                f'<a href="{e(u)}" target="_blank" rel="noopener">{e(re.sub(r"^www\.", "", u.split("/")[2]))}</a>' for u in urls)
         arts.append(f'<article id="i{i}"><div class="w"><div class="hd"><span class="no">{i:02d}</span><h2>{e(x["title"])}</h2>'
                     f'<span class="cat" style="color:{col}">{e(x["category"])}</span></div><div class="sub">{e(x["subtitle"])}</div>'
-                    f'{fig}{ps}<div class="src">참고: {e(src)}</div></div></article>')
+                    f'{fig}{ps}<div class="src">참고: {src}</div></div></article>')
     vid = f'<a class="vid" href="{e(video_url)}">▶ 영상으로 보기</a>' if video_url else ""
     body = (f'<header><div class="w top"><a class="brand" href="../"><span class="logo"></span>데일리브리핑</a>'
             f'<div class="meta">{e(date_str)} · {e(edition_name)}<b>오늘의 이슈 <i>{len(issues)}</i>가지</b></div></div></header>'
