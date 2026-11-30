@@ -56,6 +56,12 @@ gemini("F_Gemini_Charon", "Charon", STYLE)
 gemini("G_Gemini_Puck", "Puck", STYLE)
 gemini("F2_Gemini_Charon_1.1배속", "Charon", STYLE, tempo=1.1)
 gemini("G2_Gemini_Puck_1.1배속", "Puck", STYLE, tempo=1.1)
+gemini("H1_Gemini_Zephyr_1.1배속", "Zephyr", STYLE, tempo=1.1)
+gemini("H2_Gemini_Leda_1.1배속", "Leda", STYLE, tempo=1.1)
+gemini("H3_Gemini_Aoede_1.1배속", "Aoede", STYLE, tempo=1.1)
+gemini("H4_Gemini_Callirhoe_1.1배속", "Callirhoe", STYLE, tempo=1.1)
+gemini("H5_Gemini_Gacrux_1.1배속", "Gacrux", STYLE, tempo=1.1)
+gemini("H6_Gemini_Sulafat_1.1배속", "Sulafat", STYLE, tempo=1.1)
 
 rows = "".join(f"<p><b>{t}</b><br>" + (f'<audio controls preload="none" src="{f}"></audio>' if not f.startswith("실패") else f"<i>{f}</i>") + "</p>" for t, f in results)
 open(f"{OUT}/index.html", "w", encoding="utf-8").write(
