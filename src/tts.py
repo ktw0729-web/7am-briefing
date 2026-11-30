@@ -14,6 +14,7 @@ async def _run(text, path, rate, voice=None):
         print("TTS 음성 실패, 기본 음성으로 대체:", e)
         await edge_tts.Communicate(text, FALLBACK, rate=rate).save(path)
 
+FELL_BACK = False   # 이번 실행에서 Gemini TTS가 실패해 edge-tts로 대체했는지
 GEMINI_MODEL = os.getenv("GEMINI_TTS_MODEL", "gemini-2.5-flash-preview-tts")
 GEMINI_VOICE = os.getenv("GEMINI_TTS_VOICE", "Zephyr")
 GEMINI_TEMPO = os.getenv("GEMINI_TTS_TEMPO", "1.1")   # 1.1배속
@@ -54,5 +55,7 @@ def speak(text: str, path: str, rate: str = None, voice: str = None):
         try:
             _gemini(text, path); return
         except Exception as e:   # 실패하면 기존 edge-tts로 자동 전환
-            print("Gemini TTS 실패 -> edge-tts로 대체:", e)
+            global FELL_BACK
+            FELL_BACK = True
+            print("Gemini TTS 실패 -> edge-tts로 대체:", str(e)[:120])
     asyncio.run(_run(text, path, rate, voice))

@@ -189,7 +189,7 @@ def main():
     cardnews.build(f"{out}/cardnews", date_str, issues, {s[4]: s[5] for s in slides if s[0] == "issue"},
                    images.provider() if used_photo else "")
 
-    clips, n = [], 0
+    clips, n, jobs = [], 0, []
     for kind, spoken, shown, issue, idx, photos in slides:
         for ci, (cap, para_end, pi) in enumerate(spoken):
             png, mp3, mp4 = f"{out}/f{n:03d}.png", f"{out}/a{n:03d}.mp3", f"{out}/c{n:03d}.mp4"
@@ -207,9 +207,18 @@ def main():
             else:
                 sub = f"오늘의 핵심 이슈 {total}개" if kind == "intro" else "시청해 주셔서 감사합니다"
                 cards.title_frame(png, date_str, sub, cap)
-            tts.speak(cap, mp3)
-            video.clip(png, mp3, mp4, pad=0.5 if (ci == len(spoken) - 1 or (kind == 'issue' and para_end)) else 0.15)
+            jobs.append((cap, mp3, png, mp4, 0.5 if (ci == len(spoken) - 1 or (kind == 'issue' and para_end)) else 0.15))
             clips.append(os.path.abspath(mp4)); n += 1
+    # 음성 합성은 한꺼번에: Gemini TTS가 한 문장이라도 실패하면(무료 한도 등) 한 영상 안에서 목소리가 섞이지 않도록 전부 edge-tts로 다시 만든다
+    tts.FELL_BACK = False
+    for cap, mp3, png, mp4, pad in jobs:
+        tts.speak(cap, mp3)
+        if tts.FELL_BACK: break
+    if tts.FELL_BACK:
+        print("Gemini TTS 실패 -> 이 영상 전체를 edge-tts로 다시 합성")
+        os.environ["TTS_PROVIDER"] = "edge"
+        for cap, mp3, png, mp4, pad in jobs: tts.speak(cap, mp3)
+    for cap, mp3, png, mp4, pad in jobs: video.clip(png, mp3, mp4, pad=pad)
     final = f"{out}/news_{today.strftime('%Y%m%d')}_{key}.mp4"
     video.concat(clips, os.path.abspath(final), os.path.abspath(f"{out}/list.txt"))
     print("영상 생성:", final, f"(자막 {n}컷)")
