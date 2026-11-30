@@ -1,0 +1,23 @@
+name: voice-sample
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  sample:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - run: pip install edge-tts requests
+      - run: python scripts/voice_sample.py out/voice
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      - name: pages 브랜치에 게시 (voice-samples/)
+        run: |
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          rm -rf /tmp/pg && git clone -q --depth 1 --branch pages "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" /tmp/pg
+          rm -rf /tmp/pg/voice-samples && mkdir -p /tmp/pg/voice-samples && cp out/voice/* /tmp/pg/voice-samples/
+          cd /tmp/pg && git add voice-samples && git commit -qm "voice samples" && git push -q origin pages
