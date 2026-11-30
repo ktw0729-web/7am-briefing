@@ -17,7 +17,7 @@ async def edge(name, voice, rate="+0%", pitch="+0Hz"):
     except Exception as e:
         results.append((f"{name} ({voice})", f"실패: {e}"))
 
-def gemini(name, voice, style):
+def gemini(name, voice, style, tempo=1.0):
     key = os.environ.get("GEMINI_API_KEY")
     if not key:
         results.append((name, "실패: GEMINI_API_KEY 없음")); return
@@ -36,9 +36,9 @@ def gemini(name, voice, style):
                 pcm = base64.b64decode(part["data"])
                 open(f"{OUT}/{name}.pcm", "wb").write(pcm)
                 subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "s16le", "-ar", "24000", "-ac", "1",
-                                "-i", f"{OUT}/{name}.pcm", "-q:a", "3", f"{OUT}/{name}.mp3"], check=True)
+                                "-i", f"{OUT}/{name}.pcm", *(["-filter:a", f"atempo={tempo}"] if tempo != 1.0 else []), "-q:a", "3", f"{OUT}/{name}.mp3"], check=True)
                 os.remove(f"{OUT}/{name}.pcm")
-                results.append((f"{name}  (Gemini TTS {model}, 목소리 {voice})", f"{name}.mp3")); return
+                results.append((f"{name}  (Gemini TTS {model}, 목소리 {voice}, 속도 {tempo}배)", f"{name}.mp3")); return
             except Exception as e:
                 last = f"{model}: {e}"
     results.append((f"{name} (Gemini TTS, {voice})", f"실패: {last}"))
@@ -51,6 +51,7 @@ async def main():
 asyncio.run(main())
 STYLE = "차분하고 신뢰감 있는 한국 뉴스 앵커처럼, 또박또박 자연스럽게 읽어주세요."
 gemini("E_Gemini_Kore", "Kore", STYLE)
+gemini("E2_Gemini_Kore_1.1배속", "Kore", STYLE, tempo=1.1)
 gemini("F_Gemini_Charon", "Charon", STYLE)
 gemini("G_Gemini_Puck", "Puck", STYLE)
 
