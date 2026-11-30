@@ -20,4 +20,4 @@ jobs:
           git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           rm -rf /tmp/pg && git clone -q --depth 1 --branch pages "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" /tmp/pg
           rm -rf /tmp/pg/voice-samples && mkdir -p /tmp/pg/voice-samples && cp out/voice/* /tmp/pg/voice-samples/
-          cd /tmp/pg && git add voice-samples && git commit -qm "voice samples" && git push -q origin pages
+          cd /tmp/pg && git add voice-samples && git -c user.name=github-actions[bot] -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -qm "voice samples" && git push -q origin pages
