@@ -69,7 +69,7 @@ def publish_stage():
     if os.getenv("IG_ACCESS_TOKEN") and os.getenv("IG_USER_ID"):
         try:
             import instagram_post
-            jp = [urls[k] for k in sorted(urls) if k.endswith(".jpg") and not k.startswith("99_")][:10]
+            jp = [urls[k] for k in sorted(urls) if k.endswith(".jpg") and not k.startswith(("00_", "99_"))][:10]
             cap = instagram_post.build_caption(pend["date_str"], pend["edition_name"], pend["intro"], pend["issues"], pend["page_url"], link)
             print("Instagram:", instagram_post.post_carousel(jp, cap))
         except Exception as e:
@@ -290,7 +290,7 @@ def main():
         if os.getenv("IG_ACCESS_TOKEN") and os.getenv("IG_USER_ID"):
             try:
                 import instagram_post
-                jp = [urls[k] for k in sorted(urls) if k.endswith(".jpg") and not k.startswith("99_")][:10]   # 표지+이슈 9개(안내 카드·10번째 이슈는 캡션으로 대체)
+                jp = [urls[k] for k in sorted(urls) if k.endswith(".jpg") and not k.startswith(("00_", "99_"))][:10]   # 표지·안내 카드는 빼고 이슈 10개(표지 내용은 캡션 텍스트로 대체)
                 cap = instagram_post.build_caption(date_str, brand.current["name"], data["intro"], issues, page_url, link)
                 print("Instagram:", instagram_post.post_carousel(jp, cap))
             except Exception as e:
