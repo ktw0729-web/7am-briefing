@@ -1,6 +1,6 @@
-# 나라장터 사전규격·낙찰·계약 (조달청 본청(지방청 제외) SI·SM·IT + 대형 SI·SM 30억 이상, 대전광역시 제외, 용역·공사) — 최근 7일, 조회 2026-12-01 16:25 KST
+# 나라장터 사전규격·낙찰·계약 (조달청 본청(지방청 제외) SI·SM·IT + 대형 SI·SM 30억 이상, 대전광역시 제외, 용역·공사) — 최근 7일, 조회 2026-12-01 16:53 KST
 
-## 사전규격 (RFP 초안·규격서) — 용역 (32건)
+## 사전규격 (RFP 초안·규격서) — 용역 (31건)
 - [행정안전부 국가정보자원관리원 광주센터] [SM] 광주센터 정보시스템2군 운영유지관리 사업(2027년~2028년) / 사전규격번호 R26BD00308574 / 64,284,969,600원 / 등록일시 2026-11-30 10:50:56 / 의견마감일시 2026-12-05 23:59:00 / https://www.g2b.go.kr/pn/pnz/pnza/UntyAtchFile/downloadFile.do?bfSpecRegNo=R26BD00308574&fileType=BFDTL&fileSeq=1
 - [행정안전부 국가정보자원관리원 광주센터] [SM] 광주센터 정보시스템1군  운영유지관리 사업(2027년~2028년) / 사전규격번호 R26BD00309484 / 32,356,327,430원 / 등록일시 2026-12-01 13:48:53 / 의견마감일시 2026-12-06 23:59:00 / https://www.g2b.go.kr/pn/pnz/pnza/UntyAtchFile/downloadFile.do?bfSpecRegNo=R26BD00309484&fileType=BFDTL&fileSeq=1
 - [행정안전부 국가정보자원관리원 대구센터] [SM] 대구센터 클라우드 인프라 운영·유지관리(2027년~2028년) 사업 / 사전규격번호 R26BD00306672 / 28,280,079,640원 / 등록일시 2026-11-25 17:21:51 / 의견마감일시 2026-11-30 23:59:00 / https://www.g2b.go.kr/pn/pnz/pnza/UntyAtchFile/downloadFile.do?bfSpecRegNo=R26BD00306672&fileType=BFDTL&fileSeq=1 / https://www.g2b.go.kr/pn/pnz/pnza/UntyAtchFile/downloadFile.do?bfSpecRegNo=R26BD00306672&fileType=BFDTL&fileSeq=2
@@ -30,7 +30,6 @@
 - [조달청] [SM] 2027년 디지털숲가꾸기 데이터 품질관리체계 운영 사업 / 사전규격번호 R26BD00307282 / 1,040,063,600원 / 등록일시 2026-11-26 15:36:21 / 의견마감일시 2026-12-01 23:59:00 / https://www.g2b.go.kr/pn/pnz/pnza/UntyAtchFile/downloadFile.do?bfSpecRegNo=R26BD00307282&fileType=BFDTL&fileSeq=1
 - [조달청] 2026년~2027년 유동인구 데이터 구매 용역 / 사전규격번호 R26BD00307167 / 806,390,000원 / 등록일시 2026-11-26 14:10:53 / 의견마감일시 2026-12-01 23:59:00 / https://www.g2b.go.kr/pn/pnz/pnza/UntyAtchFile/downloadFile.do?bfSpecRegNo=R26BD00307167&fileType=BFDTL&fileSeq=1 / https://www.g2b.go.kr/pn/pnz/pnza/UntyAtchFile/downloadFile.do?bfSpecRegNo=R26BD00307167&fileType=BFDTL&fileSeq=2
 - [조달청] [SM] 27년 정보시스템 소프트웨어 유지보수 사업 / 사전규격번호 R26BD00306337 / 407,722,470원 / 등록일시 2026-11-25 13:19:40 / 의견마감일시 2026-11-30 23:59:00 / https://www.g2b.go.kr/pn/pnz/pnza/UntyAtchFile/downloadFile.do?bfSpecRegNo=R26BD00306337&fileType=BFDTL&fileSeq=1
-- [조달청] [SM] 2027년 농약안전정보시스템 유지관리 사업 / 사전규격번호 R26BD00305806 / 403,685,000원 / 등록일시 2026-11-24 16:34:35 / 의견마감일시 2026-11-29 23:59:00 / https://www.g2b.go.kr/pn/pnz/pnza/UntyAtchFile/downloadFile.do?bfSpecRegNo=R26BD00305806&fileType=BFDTL&fileSeq=1 / https://www.g2b.go.kr/pn/pnz/pnza/UntyAtchFile/downloadFile.do?bfSpecRegNo=R26BD00305806&fileType=BFDTL&fileSeq=2
 - [조달청] [SI] [정보,050] 의료자원정보시스템 구축 정보화전략계획(ISP) 수립 / 사전규격번호 R26BD00309203 / 338,141,600원 / 등록일시 2026-12-01 07:52:56 / 의견마감일시 2026-12-06 23:59:00 / https://www.g2b.go.kr/pn/pnz/pnza/UntyAtchFile/downloadFile.do?bfSpecRegNo=R26BD00309203&fileType=BFDTL&fileSeq=1 / https://www.g2b.go.kr/pn/pnz/pnza/UntyAtchFile/downloadFile.do?bfSpecRegNo=R26BD00309203&fileType=BFDTL&fileSeq=2
 - [조달청] [SM] 2027년 천안시 빅데이터 플랫폼 유지관리 및 AI기반 분석 사업 / 사전규격번호 R26BD00309442 / 301,840,640원 / 등록일시 2026-12-01 13:18:11 / 의견마감일시 2026-12-06 23:59:00 / https://www.g2b.go.kr/pn/pnz/pnza/UntyAtchFile/downloadFile.do?bfSpecRegNo=R26BD00309442&fileType=BFDTL&fileSeq=2
 
@@ -47,8 +46,9 @@
 ## 낙찰 결과 — 공사 (0건)
 - 해당 건 없음
 
-## 계약 체결 — 용역 (2건)
+## 계약 체결 — 용역 (3건)
 - [대한적십자사 혈액관리본부] [SM] (수의시담) 2026년 정보시스템 유지관리 용역(2026-2028) / 계약번호 R26TE20420057 / 6,188,704,500원 / 체결 2026-12-01 / 업체 케이엘정보통신 주식회사 / http://www.g2b.go.kr / https://www.g2b.go.kr/link/FIUA027_01/single/?ctrtNo=R26TA02490079&ctrtChgOrd=00&prcmBsneSeCd=조070003&srchName=ctrtCrst&openUrl=Y
+- [대한적십자사 혈액관리본부] [SM] 2026년 정보시스템 유지관리 용역(2026-2028)(1차년도) / 계약번호 R26TE20420293 / 6,188,704,500원 / 체결 2026-12-01 / 업체 케이엘정보통신 주식회사 / http://www.g2b.go.kr / https://www.g2b.go.kr/link/FIUA027_01/single/?ctrtNo=R26TA02490079&ctrtChgOrd=00&prcmBsneSeCd=조070003&srchName=ctrtCrst&openUrl=Y
 - [재단법인부산테크노파크] [SI] 에이지테크 건강돌봄 플랫폼 및 모니터링 시스템 개발 용역 / 계약번호 R26TE20393995 / 5,937,000,000원 / 체결 2026-11-27 / 업체 주식회사 휴레이헬스케어, (주)일주지앤에스, 윌아크 / http://www.g2b.go.kr / https://www.g2b.go.kr/link/FIUA027_01/single/?ctrtNo=R26TA02101992&ctrtChgOrd=02&prcmBsneSeCd=조070003&srchName=ctrtCrst&openUrl=Y
 
 ## 계약 체결 — 공사 (0건)
