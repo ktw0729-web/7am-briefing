@@ -1,4 +1,4 @@
-# 나라장터 사전규격·낙찰·계약 (조달청 본청(지방청 제외) SI·SM·IT + 대형 SI·SM 30억 이상, 대전광역시 제외, 용역·공사) — 최근 7일, 조회 2026-12-01 18:06 KST
+# 나라장터 사전규격·낙찰·계약 (조달청 본청(지방청 제외) SI·SM·IT + 대형 SI·SM 30억 이상, 대전광역시 제외, 용역·공사) — 최근 7일, 조회 2026-12-02 05:01 KST
 
 ## 사전규격 (RFP 초안·규격서) — 용역 (29건)
 - [행정안전부 국가정보자원관리원 광주센터] [SM] 광주센터 정보시스템2군 운영유지관리 사업(2027년~2028년) / 사전규격번호 R26BD00308574 / 64,284,969,600원 / 등록일시 2026-11-30 10:50:56 / 의견마감일시 2026-12-05 23:59:00 / https://www.g2b.go.kr/pn/pnz/pnza/UntyAtchFile/downloadFile.do?bfSpecRegNo=R26BD00308574&fileType=BFDTL&fileSeq=1
@@ -45,9 +45,9 @@
 - 해당 건 없음
 
 ## 계약 체결 — 용역 (3건)
+- [한국국제협력단] [SI] 세네갈 AI 전환 센터 구축을 통한 디지털 역량 강화 사업 PMC 용역 / 계약번호 R26TE20427276 / 6,731,711,340원 / 체결 2026-11-27 / 업체 한국생산성본부, 한국과학기술원, 주식회사 엘리스그룹 / http://www.g2b.go.kr / https://www.g2b.go.kr/link/FIUA027_01/single/?ctrtNo=R26TA02469103&ctrtChgOrd=00&prcmBsneSeCd=조070003&srchName=ctrtCrst&openUrl=Y
 - [대한적십자사 혈액관리본부] [SM] (수의시담) 2026년 정보시스템 유지관리 용역(2026-2028) / 계약번호 R26TE20420057 / 6,188,704,500원 / 체결 2026-12-01 / 업체 케이엘정보통신 주식회사 / http://www.g2b.go.kr / https://www.g2b.go.kr/link/FIUA027_01/single/?ctrtNo=R26TA02490079&ctrtChgOrd=00&prcmBsneSeCd=조070003&srchName=ctrtCrst&openUrl=Y
 - [대한적십자사 혈액관리본부] [SM] 2026년 정보시스템 유지관리 용역(2026-2028)(1차년도) / 계약번호 R26TE20420293 / 6,188,704,500원 / 체결 2026-12-01 / 업체 케이엘정보통신 주식회사 / http://www.g2b.go.kr / https://www.g2b.go.kr/link/FIUA027_01/single/?ctrtNo=R26TA02490079&ctrtChgOrd=00&prcmBsneSeCd=조070003&srchName=ctrtCrst&openUrl=Y
-- [재단법인부산테크노파크] [SI] 에이지테크 건강돌봄 플랫폼 및 모니터링 시스템 개발 용역 / 계약번호 R26TE20393995 / 5,937,000,000원 / 체결 2026-11-27 / 업체 주식회사 휴레이헬스케어, (주)일주지앤에스, 윌아크 / http://www.g2b.go.kr / https://www.g2b.go.kr/link/FIUA027_01/single/?ctrtNo=R26TA02101992&ctrtChgOrd=02&prcmBsneSeCd=조070003&srchName=ctrtCrst&openUrl=Y
 
 ## 계약 체결 — 공사 (0건)
 - 해당 건 없음
