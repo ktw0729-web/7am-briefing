@@ -238,10 +238,10 @@ def row(svc, it):
     links = [v for k, v in it.items() if isinstance(v, str) and v.startswith("http") and "rl" in k.lower()]
     meta = []
     if svc == "사전규격":
-        meta = [f"등록 {pick(it, 'rgstDt', 'rcptDt') or '-'}", f"의견마감 {pick(it, 'opninRgstClseDt') or '-'}"]
+        meta = [f"등록일시 {pick(it, 'rgstDt', 'rcptDt') or '-'}", f"의견마감일시 {pick(it, 'opninRgstClseDt') or '-'}"]
     elif svc == "낙찰":
         meta = [f"낙찰업체 {pick(it, 'bidwinnrNm', 'sucsfbidCorpNm') or '-'}",
-                f"낙찰률 {pick(it, 'sucsfbidRate') or '-'}", f"개찰 {pick(it, 'rlOpengDt', 'opengDt') or '-'}"]
+                f"낙찰률 {pick(it, 'sucsfbidRate') or '-'}", f"개찰일시 {pick(it, 'rlOpengDt', 'opengDt') or '-'}"]
     else:
         meta = [f"체결 {pick(it, 'cntrctCnclsDate', 'cntrctDate') or '-'}",
                 f"업체 {corp_names(pick(it, 'corpList', 'cntrctCorpNm'))}"]
@@ -255,7 +255,7 @@ def is_it(name):
 
 def keep(org_list, name, kind, amt):
     if "대전광역시" in org_list:
-        return True  # 대전광역시 수요는 업종 무관
+        return False  # 대전광역시 수요는 사전규격·낙찰·계약에서 제외(입찰공고 목록 latest.md 에서 따로 봄)
     if "조달청" in org_list:
         return is_it(name)  # 조달청 본청 수요는 SI·SM·IT 사업만
     return kind == "용역" and amt >= g.BIG_WON and g.sism_kind(name) is not None
@@ -263,7 +263,7 @@ def keep(org_list, name, kind, amt):
 
 def to_md(days, key):
     now = datetime.now(g.KST).strftime("%Y-%m-%d %H:%M")
-    lines = [f"# 나라장터 사전규격·낙찰·계약 (대전광역시 전체 + 조달청 본청(지방청 제외) SI·SM·IT + 대형 SI·SM 30억 이상, 용역·공사) — 최근 {days}일, 조회 {now} KST", ""]
+    lines = [f"# 나라장터 사전규격·낙찰·계약 (조달청 본청(지방청 제외) SI·SM·IT + 대형 SI·SM 30억 이상, 대전광역시 제외, 용역·공사) — 최근 {days}일, 조회 {now} KST", ""]
     for svc in SERVICES:
         for kind in ("용역", "공사"):
             items, op, err = call(svc, kind, days, key)
@@ -306,7 +306,8 @@ def to_md(days, key):
                 lines.append("- 해당 건 없음")
             for amt, org_list, name, no, meta, links in rows:
                 org = next((o for o in org_list if o in g.ORGS), org_list[0] if org_list else "기관 미기재")
-                lines.append(f"- [{org}] {name} / 번호 {no or '-'} / {g.money(amt) if amt else '금액 미기재'} / "
+                no_label = {"사전규격": "사전규격번호", "낙찰": "입찰공고번호", "계약": "계약번호"}[svc]
+                lines.append(f"- [{org}] {name} / {no_label} {no or '-'} / {g.money(amt) if amt else '금액 미기재'} / "
                              + " / ".join(meta) + "".join(f" / {u}" for u in links[:3]))
             lines.append("")
     return "\n".join(lines)
