@@ -28,7 +28,7 @@ def build_caption(date_str, name, intro, issues, page_url="", link=""):
     cap = f"📰 {date_str} {name}\n{intro}\n\n"
     for i, x in enumerate(issues, 1):
         cap += f"{i}. [{x['category']}] {x['title']}\n"
-    if page_url: cap += f"\n📖 전체 내용: {page_url}"
+    if page_url: cap += f"\n📖 기사 상세: {page_url}"
     if link: cap += f"\n▶ 영상: {link}"
     return cap[:2200]
 

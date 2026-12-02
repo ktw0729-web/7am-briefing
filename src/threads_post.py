@@ -36,7 +36,7 @@ def _publish_safe(text, reply_to, image_url, image_only=False):
 
 def post_thread(date_str, intro, issues, link="", images=None, page_url=""):
     images = images or {}
-    top = f"📰 {date_str} {brand.current['name']}\n{intro}\n" + (f"📖 전체 내용: {page_url}\n" if page_url else "") + (f"▶ 영상: {link}\n" if link else "") + "\n"
+    top = f"📰 {date_str} {brand.current['name']}\n{intro}\n" + (f"📖 기사 상세: {page_url}\n" if page_url else "") + (f"▶ 영상: {link}\n" if link else "") + "\n"
     head = top
     for i, x in enumerate(issues, 1):   # 500자 제한: 줄 단위로 넣고 넘치면 그만둔다
         ln = f"{i}. [{x['category']}] {x['title']}\n"
