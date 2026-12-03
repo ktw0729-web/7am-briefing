@@ -70,9 +70,15 @@ def verified(name, curated):
     else:
         ok = bool(res)
     _cache[name] = ok
+    print(("검증 통과: " if ok else "검증 실패: ") + name, res if res != "ERR" else "(조회 불가->수동목록)")
     return ok
 
+def selftest():
+    """종목 검증기가 실제로 동작하는지(존재하는 이름은 통과, 없는 이름은 거부) 실행 때마다 로그로 남긴다."""
+    print("검증기 점검: 삼성전자 ->", _naver_has("삼성전자"), "| 가나다라전자 ->", _naver_has("가나다라전자"), "| 엔비디아 ->", _naver_has("엔비디아"))
+
 def build(headlines, n=10):
+    selftest()
     from summarize import _gemini
     now = datetime.now(ZoneInfo("Asia/Seoul"))
     lines = "\n".join(f"({i}) {h['title']} - {h['source']}" for i, h in enumerate(headlines, 1))
@@ -88,12 +94,12 @@ def build(headlines, n=10):
         for m in r.get("mentioned", [])[:3]:
             nm, kind = m.get("name", "").strip(), m.get("kind", "")
             if not nm or norm(nm) not in norm(text_ref) or nm in seen: continue   # 헤드라인에 실제로 없으면 제외
-            if kind == "상장":
-                if not verified(nm, curated): print("기사 언급 종목 검증 실패, 제외:", nm); continue
-                label = nm
-            elif kind == "해외": label = f"{nm}(해외)"
-            elif kind == "비상장": label = f"{nm}(비상장)"
-            else: continue
+            res = _naver_has(nm)   # 모델의 상장/해외/비상장 분류는 믿지 않고 직접 조회한 결과로 표기를 정한다
+            if res and res != "ERR": label = nm                                   # 국내 상장 확인됨
+            elif res is None and kind == "해외": label = f"{nm}(해외)"             # 국내에 없고 모델이 해외로 분류
+            elif res is None and kind == "비상장": label = f"{nm}(비상장)"         # 국내 상장 목록에 없음
+            elif res == "ERR" and kind == "상장" and nm in curated: label = nm    # 조회 불가 시 수동 확인 목록만
+            else: print("기사 언급 종목 검증 불가, 제외:", nm, kind); continue
             ment.append(label); seen.add(nm)
         rel = []
         for m in r.get("related", []):
