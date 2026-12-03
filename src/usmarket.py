@@ -210,7 +210,7 @@ def render(path, data, now):
         if us:
             ys = y + (rh - len(us) * 25) // 2
             for j, u in enumerate(us):
-                a = f"{u['name']} "; b = f"{'+' if u['pct'] >= 0 else ''}{u['pct']:.1f}%"
+                a = f"{u['name']} "; b = f"{u['pct']:+.1f}%".replace("-0.0%", "0.0%").replace("+0.0%", "0.0%")"
                 f = fit(a + b, 19, False, XD - XC - 24)
                 d.text((XC, ys + j * 25), a, font=f, fill="#E6EDF3")
                 d.text((XC + d.textlength(a, font=f), ys + j * 25), b, font=f, fill=UPC if u["pct"] >= 0 else DNC)
