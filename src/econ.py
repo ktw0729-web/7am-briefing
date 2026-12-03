@@ -35,12 +35,12 @@ def fetch(per=14):
     print(f"경제 헤드라인 {len(out)}건 수집")
     return out
 
-PROMPT = """아래는 오늘({today_kr}) 한국 경제 관련 뉴스 헤드라인이다. 오늘의 경제뉴스 {n}개 분야를 골라 표에 넣을 내용을 만들어라.
-- 분야는 서로 겹치지 않게 {n}개(예: 철도 인프라, 반도체 공장, 반도체 소재, 전력기기, 자동차, AI, 유통, 화장품 수출, 미국 증시, 조선, 바이오, 에너지 등). 여러 언론이 다루는 중요한 소식이 있는 분야를 우선한다. 단순 홍보·가십은 제외.
+PROMPT = """아래는 오늘({today_kr}) 한국 경제 관련 뉴스 헤드라인이다. 오늘의 경제뉴스 {m}개 분야를 골라 표에 넣을 내용을 만들어라(이 중 {n}개만 쓰이므로 중요도 순으로 나열).
+- 분야는 서로 겹치지 않게 {m}개(예: 철도 인프라, 반도체 공장, 반도체 소재, 전력기기, 자동차, AI, 유통, 화장품 수출, 미국 증시, 조선, 바이오, 에너지 등). 여러 언론이 다루는 중요한 소식이 있는 분야를 우선한다. 단순 홍보·가십은 제외.
 - headline: 그 분야의 핵심 사실 한 줄(40자 이내). 헤드라인에 있는 사실·수치만 쓸 것. 추정·전망·일반 상식·기억에 의존한 내용 금지. 헤드라인의 날짜·수치를 바꾸지 말 것.
 - refs: 근거 헤드라인 번호 목록(1~4개).
 - mentioned: 근거 헤드라인에 이름이 글자 그대로 나온 기업 목록. 각 항목 {{"name":"기업명","kind":"상장|해외|비상장"}}. kind: 국내 코스피·코스닥 상장사면 "상장", 외국 기업·해외 상장이면 "해외", 국내 비상장이면 "비상장". 헤드라인에 없는 기업은 절대 넣지 말 것(최대 3개). 없으면 [].
-- related: 이 소식과 산업·밸류체인상 연결이 분명한 국내 상장 기업 2~3개. 각 항목 {{"name":"정식 종목명","basis":"연결 근거 한 문장(어떤 제품·사업이 이 소식과 어떻게 이어지는지)"}}. 연결 근거를 구체적으로 쓸 수 없으면 넣지 말고, 2개를 채우지 못하면 있는 만큼만(없으면 []). 국내 코스피·코스닥에 실제로 상장된 종목의 정확한 이름만. 확실하지 않으면 넣지 말 것. 매수·매도·목표가·전망 표현 금지.
+- related: 이 소식과 산업·밸류체인상 연결이 분명한 국내 상장 기업 2~3개. 각 항목 {{"name":"정식 종목명","basis":"연결 근거 한 문장(어떤 제품·사업이 이 소식과 어떻게 이어지는지)"}}. 연결 근거를 구체적으로 쓸 수 없으면 넣지 말고, 2개를 채우지 못하면 있는 만큼만(없으면 []). 국내 코스피·코스닥에 실제로 상장된 종목의 정확한 이름만. 환율·금리·물가·부동산 정책·지수·정부 정책처럼 특정 산업이 아닌 거시·제도 소식은 related를 반드시 []로 둘 것(특정 기업·산업의 사업과 직접 이어질 때만 넣는다). 확실하지 않으면 넣지 말 것. 매수·매도·목표가·전망 표현 금지.
 - 표기: 숫자는 아라비아 숫자, 영어는 원문 그대로.
 - 오직 JSON만 출력: {{"rows":[{{"sector":"","headline":"","refs":[],"mentioned":[],"related":[]}}]}}
 
@@ -82,7 +82,7 @@ def build(headlines, n=10):
     from summarize import _gemini
     now = datetime.now(ZoneInfo("Asia/Seoul"))
     lines = "\n".join(f"({i}) {h['title']} - {h['source']}" for i, h in enumerate(headlines, 1))
-    text = _gemini(PROMPT.format(today_kr=f"{now.year}년 {now.month}월 {now.day}일", n=n, lines=lines)).strip()
+    text = _gemini(PROMPT.format(today_kr=f"{now.year}년 {now.month}월 {now.day}일", n=n, m=n + 3, lines=lines)).strip()
     rows = json.loads(text[text.find("{"): text.rfind("}") + 1])["rows"]
     curated = {k: v for k, v in json.load(open(os.path.join(os.path.dirname(__file__), "..", "data", "stocks.json"), encoding="utf-8")).items() if not k.startswith("_")}
     out, srcs = [], []
@@ -113,7 +113,10 @@ def build(headlines, n=10):
             if s and s not in srcs: srcs.append(s)
         out.append({"sector": r["sector"], "headline": r["headline"], "mentioned": ment,
                     "related": [x[0] for x in rel], "basis": {x[0]: x[1] for x in rel}, "refs": refs})
-    return {"rows": out[:n], "sources": srcs}
+    with_stock = [r for r in out if r["mentioned"] or r["related"]]   # 종목 정보가 있는 분야를 우선(없는 분야는 부족할 때만 채움)
+    rest = [r for r in out if r not in with_stock]
+    out = (with_stock + rest)[:n]
+    return {"rows": out, "sources": srcs}
 
 def render(path, rows, now=None):
     from PIL import ImageDraw

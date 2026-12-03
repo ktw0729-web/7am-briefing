@@ -31,7 +31,11 @@ def main():
     print("카드 생성:", f"{out}/econ_card.png", f"({len(rows)}개 분야)")
     for r in rows:
         print(" ", r["sector"], "|", r["headline"], "| 언급:", r["mentioned"], "| 관련:", r["related"])
-    if a.dry_run: return
+        for k, v in r.get("basis", {}).items(): print("      근거", k, ":", v)
+    if a.dry_run:
+        if os.getenv("GITHUB_TOKEN"):   # 시험 실행: 카드를 미리보기 주소로만 올린다(게시 아님)
+            import cardhost; print("미리보기:", cardhost.publish(out, "preview_econ", ["econ_card.png"]))
+        return
     import cardhost
     urls = cardhost.publish(out, f"{now:%Y%m%d}_econ", ["econ_card.png"])
     url = urls.get("econ_card.png")
