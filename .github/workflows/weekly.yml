@@ -3,11 +3,11 @@ on:
   workflow_dispatch:
     inputs:
       args:
-        description: 'weekly_main.py 옵션'
+        description: 'weekly_main.py 옵션 (예: --dry-run)'
         required: false
         default: ''
       timed:
-        description: 'yes면 정기 실행처럼 동작'
+        description: 'yes면 정기 실행처럼 동작(토요일 09:00 게시, 중복·지연 방지)'
         required: false
         default: ''
 permissions:
@@ -26,7 +26,7 @@ jobs:
       - name: 한글 글꼴
         run: sudo apt-get install -y fonts-noto-cjk >/dev/null
       - run: pip install -r requirements.txt
-      - run: python ${{ github.event.inputs.args }}
+      - run: python weekly_main.py ${{ github.event.inputs.args }}
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
