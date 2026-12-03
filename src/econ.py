@@ -37,10 +37,10 @@ def fetch(per=14):
 
 PROMPT = """아래는 오늘({today_kr}) 한국 경제 관련 뉴스 헤드라인이다. 오늘의 경제뉴스 {m}개 분야를 골라 표에 넣을 내용을 만들어라(이 중 {n}개만 쓰이므로 중요도 순으로 나열).
 - 분야는 서로 겹치지 않게 {m}개(예: 철도 인프라, 반도체 공장, 반도체 소재, 전력기기, 자동차, AI, 유통, 화장품 수출, 미국 증시, 조선, 바이오, 에너지 등). 여러 언론이 다루는 중요한 소식이 있는 분야를 우선한다. 단순 홍보·가십은 제외.
-- headline: 그 분야의 핵심 사실 한 줄(40자 이내). 헤드라인에 있는 사실·수치만 쓸 것. 추정·전망·일반 상식·기억에 의존한 내용 금지. 헤드라인의 날짜·수치를 바꾸지 말 것.
+- headline: 그 분야의 핵심 사실 한 줄(32자 이내, 짧을수록 좋음). 헤드라인에 있는 사실·수치만 쓸 것. 추정·전망·일반 상식·기억에 의존한 내용 금지. 헤드라인의 날짜·수치를 바꾸지 말 것.
 - refs: 근거 헤드라인 번호 목록(1~4개).
 - mentioned: 근거 헤드라인에 이름이 글자 그대로 나온 기업 목록. 각 항목 {{"name":"기업명","kind":"상장|해외|비상장"}}. kind: 국내 코스피·코스닥 상장사면 "상장", 외국 기업·해외 상장이면 "해외", 국내 비상장이면 "비상장". 헤드라인에 없는 기업은 절대 넣지 말 것(최대 3개). 없으면 [].
-- related: 이 소식과 산업·밸류체인상 연결이 분명한 국내 상장 기업 2~3개. 각 항목 {{"name":"정식 종목명","basis":"연결 근거 한 문장(어떤 제품·사업이 이 소식과 어떻게 이어지는지)"}}. 연결 근거를 구체적으로 쓸 수 없으면 넣지 말고, 2개를 채우지 못하면 있는 만큼만(없으면 []). 국내 코스피·코스닥에 실제로 상장된 종목의 정확한 이름만. 환율·금리·물가·부동산 정책·지수·정부 정책처럼 특정 산업이 아닌 거시·제도 소식은 related를 반드시 []로 둘 것(특정 기업·산업의 사업과 직접 이어질 때만 넣는다). 확실하지 않으면 넣지 말 것. 매수·매도·목표가·전망 표현 금지.
+- related: 이 소식과 산업·밸류체인상 연결이 분명한 국내 상장 기업 2~3개. 각 항목 {{"name":"정식 종목명","basis":"연결 근거 한 문장(어떤 제품·사업이 이 소식과 어떻게 이어지는지)"}}. 연결 근거를 구체적으로 쓸 수 없으면 넣지 말고, 2개를 채우지 못하면 있는 만큼만(없으면 []). 국내 코스피·코스닥에 실제로 상장된 종목의 정확한 이름만. 기사의 구체적 사실(해당 기업이 그 제품을 만들거나 공급하거나 판매하는 등)과 직접 이어질 때만 넣고, 다른 나라 시장 통계처럼 간접적이면 넣지 말 것. 환율·금리·물가·부동산 정책·지수·정부 정책처럼 특정 산업이 아닌 거시·제도 소식은 related를 반드시 []로 둘 것(특정 기업·산업의 사업과 직접 이어질 때만 넣는다). 확실하지 않으면 넣지 말 것. 매수·매도·목표가·전망 표현 금지.
 - 표기: 숫자는 아라비아 숫자, 영어는 원문 그대로.
 - 오직 JSON만 출력: {{"rows":[{{"sector":"","headline":"","refs":[],"mentioned":[],"related":[]}}]}}
 
@@ -97,7 +97,7 @@ def build(headlines, n=10):
             res = _naver_has(nm)   # 모델의 상장/해외/비상장 분류는 믿지 않고 직접 조회한 결과로 표기를 정한다
             if res and res != "ERR": label = nm                                   # 국내 상장 확인됨
             elif res is None and kind == "해외": label = f"{nm}(해외)"             # 국내에 없고 모델이 해외로 분류
-            elif res is None and kind == "비상장": label = f"{nm}(비상장)"         # 국내 상장 목록에 없음
+            elif res is None and kind == "비상장": print("비상장 기업은 종목이 아니므로 제외:", nm); continue   # 이름 표기 차이로 상장사를 비상장으로 오표기할 위험이 있어 표시하지 않음
             elif res == "ERR" and kind == "상장" and nm in curated: label = nm    # 조회 불가 시 수동 확인 목록만
             else: print("기사 언급 종목 검증 불가, 제외:", nm, kind); continue
             ment.append(label); seen.add(nm)
@@ -131,7 +131,7 @@ def render(path, rows, now=None):
     d.text((60, 166), f"{now:%Y.%m.%d} {WEEK[now.weekday()]}요일 · 아침 8시 · {n}개 분야", font=F(28, False), fill="#E8590C")
     X1, X2, X3 = 60, 590, 815
     top, hh = 214, 44
-    rh = min(100, (H - 130 - top - hh) // max(n, 1))
+    rh = min(100, (H - 100 - top - hh) // max(n, 1))
     d.rounded_rectangle([36, top, W - 36, top + hh + rh * n + 12], 22, fill="#161D26")
     d.text((X1, top + 22), "분야 · 핵심 뉴스", font=F(23, True), fill="#8B949E", anchor="lm")
     d.text((X2, top + 22), "기사 언급", font=F(23, True), fill=GR, anchor="lm")
@@ -144,13 +144,13 @@ def render(path, rows, now=None):
     for i, r in enumerate(rows):
         y = top + hh + i * rh
         d.line([X1, y, W - 60, y], fill="#2A3441", width=2)
-        d.text((X1, y + 9), r["sector"], font=F(28, True), fill="white")
-        sz = 21
+        d.text((X1, y + 7), r["sector"], font=F(27, True), fill="white")
+        sz = 20
         ln = cards._wrap(d, r["headline"], F(sz, False), X2 - X1 - 36)
-        while len(ln) > 2 and sz > 17:
+        while len(ln) > 2 and sz > 16:
             sz -= 1; ln = cards._wrap(d, r["headline"], F(sz, False), X2 - X1 - 36)
         for j, t in enumerate(ln[:2]):
-            d.text((X1, y + 47 + j * 26), t, font=F(sz, False), fill="#C9D1D9")
+            d.text((X1, y + 42 + j * 25), t, font=F(sz, False), fill="#C9D1D9")
         m = r["mentioned"]
         if m:
             ys = y + (rh - len(m) * 27) // 2 + 2
@@ -163,6 +163,6 @@ def render(path, rows, now=None):
             for j, t in enumerate(rel): d.text((X3, ys + j * 28), t, font=fit(t, 23, True, W - 60 - X3), fill=OR)
         else:
             d.text((X3, y + rh // 2), "—", font=F(24, False), fill="#4A5563", anchor="lm")
-    d.text((60, H - 52), "※ 관련 종목은 참고용이며 투자 권유가 아님", font=F(24, False), fill="#8B949E")
+    d.text((60, H - 50), "※ 관련 종목은 참고용이며 투자 권유가 아님", font=F(24, False), fill="#8B949E")
     img.save(path)
     img.convert("RGB").save(path[:-4] + ".jpg", quality=92)
