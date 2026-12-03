@@ -16,16 +16,11 @@ def _prune(root, keep):
         if m and m.group(1) < cutoff:
             shutil.rmtree(os.path.join(root, name), ignore_errors=True)
 
-def publish(card_dir, run_id, patterns=None):
-    """card_dir의 파일을 cards 브랜치 {run_id}/ 아래에 '추가'하고 {파일명: URL} 반환. 실패하면 {}.
-    기존 cards 브랜치를 받아 그 위에 폴더를 더한다(다른 실행이 올린 폴더는 보존). 동시 실행으로 브랜치가 바뀌었으면
-    (force-with-lease 거부) 다시 받아서 재시도한다. 이력은 매번 단일 커밋으로 압축해 용량이 늘지 않는다."""
+def _update(mutate, msg):
+    """cards 브랜치를 받아 mutate(작업폴더)로 수정한 뒤 단일 커밋으로 push(force-with-lease, 충돌 시 재시도). 성공 여부 반환."""
     repo, tok = os.getenv("GITHUB_REPOSITORY"), os.getenv("GITHUB_TOKEN")
     if not (repo and tok):
-        return {}
-    files = sorted(sum((glob.glob(f"{card_dir}/{g}") for g in (patterns or ["ill*.png", "[0-9]*.png", "*_cover.png"])), []))
-    if not files:
-        return {}
+        return False
     url = f"https://x-access-token:{tok}@github.com/{repo}.git"
     env = {**os.environ, "GIT_TERMINAL_PROMPT": "0"}
     last = None
@@ -42,21 +37,70 @@ def publish(card_dir, run_id, patterns=None):
             if f.returncode == 0:
                 base = git("rev-parse", "FETCH_HEAD").stdout.strip()
                 git("checkout", "-q", "-f", "FETCH_HEAD")
-            dest = os.path.join(tmp, run_id)
-            shutil.rmtree(dest, ignore_errors=True); os.makedirs(dest)
-            for p in files:
-                shutil.copy(p, dest)
-            _prune(tmp, run_id)
+            mutate(tmp)
             git("add", "-A")
             tree = git("write-tree").stdout.strip()
-            commit = git("commit-tree", tree, "-m", f"cards {run_id}").stdout.strip()   # 부모 없는 단일 커밋(이력 압축)
+            commit = git("commit-tree", tree, "-m", msg).stdout.strip()   # 부모 없는 단일 커밋(이력 압축)
             git("push", "-q", f"--force-with-lease=cards:{base}", url, f"{commit}:refs/heads/cards")
-            return {os.path.basename(p): f"https://raw.githubusercontent.com/{repo}/cards/{run_id}/{os.path.basename(p)}" for p in files}
+            return True
         except Exception as e:
             last = getattr(e, "stderr", e)
-            print(f"카드 이미지 업로드 재시도 {attempt + 1}/6:", str(last)[:200])
+            print(f"cards 브랜치 갱신 재시도 {attempt + 1}/6:", str(last)[:200])
             time.sleep(2 + random.random() * 4)
         finally:
             shutil.rmtree(tmp, ignore_errors=True)
-    print("카드 이미지 업로드 실패(텍스트로만 게시):", str(last)[:300])
-    return {}
+    print("cards 브랜치 갱신 실패:", str(last)[:300])
+    return False
+
+def publish(card_dir, run_id, patterns=None):
+    """card_dir의 파일을 cards 브랜치 {run_id}/ 아래에 '추가'하고 {파일명: URL} 반환. 실패하면 {}.
+    기존 폴더는 보존하고(이름이 같으면 그 폴더만 교체), 오래된 날짜 폴더만 정리한다."""
+    repo = os.getenv("GITHUB_REPOSITORY")
+    files = sorted(sum((glob.glob(f"{card_dir}/{g}") for g in (patterns or ["ill*.png", "[0-9]*.png", "*_cover.png"])), []))
+    if not (repo and os.getenv("GITHUB_TOKEN") and files):
+        return {}
+    def mutate(root):
+        dest = os.path.join(root, run_id)
+        shutil.rmtree(dest, ignore_errors=True); os.makedirs(dest)
+        for p in files: shutil.copy(p, dest)
+        _prune(root, run_id)
+    if not _update(mutate, f"cards {run_id}"):
+        print("카드 이미지 업로드 실패(텍스트로만 게시)"); return {}
+    return {os.path.basename(p): f"https://raw.githubusercontent.com/{repo}/cards/{run_id}/{os.path.basename(p)}" for p in files}
+
+def remove(names):
+    """cards 브랜치에서 지정한 폴더(정확한 이름)만 삭제한다. 다른 폴더는 건드리지 않는다."""
+    def mutate(root):
+        for n in names:
+            if n and "/" not in n and n != ".git": shutil.rmtree(os.path.join(root, n), ignore_errors=True)
+    return _update(mutate, "cards remove " + ",".join(names))
+
+def _alive(url, tries=1):
+    import requests
+    for i in range(tries):
+        try:
+            r = requests.get(f"{url}?v={int(time.time())}", timeout=15, stream=True)   # 캐시 우회용 쿼리(게시에 쓰는 주소는 그대로)
+            ok = r.status_code == 200; r.close()
+            if ok: return True
+        except Exception:
+            pass
+        if i < tries - 1: time.sleep(5)
+    return False
+
+def ensure(card_dir, run_id, urls, patterns=None):
+    """게시 직전 호출: 이미지 주소가 모두 살아 있는지 확인하고, 하나라도 없으면 같은 폴더를 다시 올린 뒤 확인(최대 3회).
+    card_dir에 원본 파일이 없으면 다시 올릴 수 없어 기존 주소를 그대로 돌려준다."""
+    bad = [k for k, u in urls.items() if not _alive(u)]
+    if not bad:
+        print(f"카드 이미지 주소 확인 완료({len(urls)}개)"); return urls
+    print("카드 이미지 주소 없음 -> 다시 올림:", bad[:5])
+    new = urls
+    for n in range(3):
+        got = publish(card_dir, run_id, patterns)
+        if got:
+            new = got
+            if all(_alive(u, tries=6) for u in got.values()):
+                print(f"다시 올림 확인 완료({n + 1}회차)"); return got
+        time.sleep(5)
+    print("경고: 카드 이미지 주소를 끝내 확인하지 못함(그래도 게시 시도)")
+    return new

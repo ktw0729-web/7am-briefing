@@ -49,6 +49,7 @@ def main():
     left = (now.replace(hour=SLOT // 60, minute=SLOT % 60, second=0, microsecond=0) - dt.datetime.now(ZoneInfo("Asia/Seoul"))).total_seconds()
     if os.getenv("DEDUP") == "1" and 0 < left < 18000:
         print(f"07:30까지 {int(left)}초 대기"); time.sleep(left)
+    urls = cardhost.ensure(out, f"{now:%Y%m%d}_econ", urls, ["econ_card.png"]); url = urls.get("econ_card.png")   # 게시 직전 주소 확인(없으면 재업로드)
     from threads_post import _publish_safe, _publish
     s = dt.date.fromisoformat(data["session"])
     idx = " · ".join(f"{i['name']} {'▲' if i['pct'] >= 0 else '▼'}{abs(i['pct']):.2f}%" for i in data["index"])

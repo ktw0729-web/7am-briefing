@@ -2,7 +2,7 @@
 사용:  python main.py --dry-run        # 게시·업로드 없이 영상까지만
        python main.py --sample         # 뉴스/Claude 없이 샘플 데이터로 테스트
 """
-import argparse, glob, datetime as dt, json, os, re, sys, time
+import shutil, argparse, glob, datetime as dt, json, os, re, sys, time
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "src"))
 from zoneinfo import ZoneInfo
 import cards, cardnews, tts, video, images, brand, illust, aiphoto
@@ -63,6 +63,9 @@ def publish_stage():
         make_public(video_id); link = f"https://youtu.be/{video_id}"
         print("YouTube 공개 전환:", video_id)
     urls = pend["urls"]
+    if urls and pend.get("run_id") and os.path.isdir("pending/cards"):
+        import cardhost
+        urls = cardhost.ensure("pending/cards", pend["run_id"], urls, pend.get("patterns"))   # 게시 직전 주소 확인(없으면 재업로드)
     if os.getenv("THREADS_ACCESS_TOKEN"):
         from threads_post import post_thread
         print("Threads:", post_thread(pend["date_str"], pend["intro"], pend["issues"], link, urls, pend["page_url"]))
@@ -285,16 +288,21 @@ def main():
             from PIL import Image
             for f_ in sorted(glob.glob(f"{cdir}/*.png")):
                 Image.open(f_).convert("RGB").save(f_[:-4] + ".jpg", quality=92)
-        urls = cardhost.publish(cdir, f"{today.strftime('%Y%m%d')}_{key}", ["ill*.png", "[0-9]*.png", "*_cover.png", "*.jpg"])
+        PAT = ["ill*.png", "[0-9]*.png", "*_cover.png", "*.jpg"]; run_id = f"{today.strftime('%Y%m%d')}_{key}"
+        urls = cardhost.publish(cdir, run_id, PAT)
         print("카드 이미지 URL:", len(urls), "개")
         if prepare:
+            os.makedirs("pending/cards", exist_ok=True)   # 승인 후 단계에서 주소가 사라졌을 때 다시 올릴 수 있도록 원본을 함께 보관
+            for g_ in PAT:
+                for f_ in glob.glob(f"{cdir}/{g_}"): shutil.copy(f_, "pending/cards")
             pend = {"day": day, "key": key, "slot": slot, "scheduled": os.getenv("DEDUP") == "1", "public": want_public,
-                    "video_id": video_id, "urls": urls, "date_str": date_str, "edition_name": edition_name,
+                    "video_id": video_id, "urls": urls, "run_id": run_id, "patterns": PAT, "date_str": date_str, "edition_name": edition_name,
                     "intro": data["intro"], "issues": issues, "page_url": page_url}
             os.makedirs("pending", exist_ok=True); os.makedirs("history", exist_ok=True)
             for pp in (("pending/pending.json",) if a.sample else ("pending/pending.json", pend_mark)):   # 샘플 테스트는 정기 실행을 막는 표시 파일을 남기지 않음
                 json.dump(pend, open(pp, "w", encoding="utf-8"), ensure_ascii=False)
             print("승인 대기 상태로 저장:", pend_mark); return
+        if urls: urls = cardhost.ensure(cdir, run_id, urls, PAT)   # 게시 직전 주소 확인(없으면 재업로드)
         print("Threads:", post_thread(date_str, data["intro"], issues, link, urls, page_url))
         if os.getenv("IG_ACCESS_TOKEN") and os.getenv("IG_USER_ID"):
             try:

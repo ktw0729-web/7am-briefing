@@ -1,5 +1,11 @@
 name: cardhost-test
-on: workflow_dispatch
+on:
+  workflow_dispatch:
+    inputs:
+      cmd:
+        description: 'cards_tool.py 명령 (예: ensure-test / list / remove 폴더명)'
+        required: true
+        default: 'list'
 permissions:
   contents: write
 jobs:
@@ -9,6 +15,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
-      - run: python scripts/test_cardhost.py
+      - run: pip install requests
+      - run: python scripts/cards_tool.py ${{ github.event.inputs.cmd }}
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
