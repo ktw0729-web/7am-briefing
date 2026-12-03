@@ -87,10 +87,27 @@ def _alive(url, tries=1):
         if i < tries - 1: time.sleep(5)
     return False
 
+def _branch_files(run_id):
+    """cards 브랜치의 {run_id}/ 폴더에 실제로 있는 파일명 집합. 조회 실패 시 None."""
+    repo, tok = os.getenv("GITHUB_REPOSITORY"), os.getenv("GITHUB_TOKEN")
+    if not (repo and tok): return None
+    tmp = tempfile.mkdtemp()
+    try:
+        env = {**os.environ, "GIT_TERMINAL_PROMPT": "0"}
+        g = lambda *a: subprocess.run(["git", *a], cwd=tmp, check=True, env=env, capture_output=True, text=True)
+        g("init", "-q"); g("fetch", "-q", "--depth", "1", f"https://x-access-token:{tok}@github.com/{repo}.git", "cards"); g("checkout", "-q", "-f", "FETCH_HEAD")
+        d = os.path.join(tmp, run_id)
+        return set(os.listdir(d)) if os.path.isdir(d) else set()
+    except Exception as e:
+        print("cards 브랜치 조회 실패:", str(getattr(e, "stderr", e))[:150]); return None
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
 def ensure(card_dir, run_id, urls, patterns=None):
     """게시 직전 호출: 이미지 주소가 모두 살아 있는지 확인하고, 하나라도 없으면 같은 폴더를 다시 올린 뒤 확인(최대 3회).
     card_dir에 원본 파일이 없으면 다시 올릴 수 없어 기존 주소를 그대로 돌려준다."""
-    bad = [k for k, u in urls.items() if not _alive(u)]
+    have = _branch_files(run_id)    # CDN 캐시는 삭제 직후에도 200을 줄 수 있어 브랜치의 실제 파일도 함께 확인
+    bad = [k for k, u in urls.items() if not _alive(u) or (have is not None and k not in have)]
     if not bad:
         print(f"카드 이미지 주소 확인 완료({len(urls)}개)"); return urls
     print("카드 이미지 주소 없음 -> 다시 올림:", bad[:5])
