@@ -1,6 +1,6 @@
 name: econ-news
 on:
-  # 정기 실행은 cron-job.org 가 workflow_dispatch(timed=yes)로 호출한다(매일 07:30 KST 시작 -> 08:00 게시).
+  # 정기 실행은 cron-job.org 가 workflow_dispatch(timed=yes)로 호출한다(매일 07:00 KST 시작 -> 07:30 게시 (간밤 미국장)).
   workflow_dispatch:
     inputs:
       args:
