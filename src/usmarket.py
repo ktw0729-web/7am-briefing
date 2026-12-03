@@ -37,7 +37,14 @@ def _yahoo(sym):
     m = res["meta"]
     print(f"  [raw] {sym} 마지막3 원시:", [(str(datetime.utcfromtimestamp(t + off)), c) for t, c in zip(ts[-3:], cl[-3:])],
           "| regularMarketTime:", datetime.utcfromtimestamp(m.get("regularMarketTime", 0) + off), "price:", m.get("regularMarketPrice"), "prevClose:", m.get("chartPreviousClose"))
-    return [((datetime.utcfromtimestamp(t + off)).date(), c) for t, c in zip(ts, cl) if c is not None]
+    bars = [((datetime.utcfromtimestamp(t + off)).date(), c) for t, c in zip(ts, cl) if c is not None]
+    # ETF는 마감 직후 일봉 종가가 비어 있는 경우가 있어, 정규장 마감 시각(≥13시, 현지)의 확정 시세를 마지막 종가로 쓴다
+    rt, px = m.get("regularMarketTime"), m.get("regularMarketPrice")
+    if rt and px:
+        t = datetime.utcfromtimestamp(rt + off)
+        if t.hour >= 13 and (not bars or t.date() > bars[-1][0]):
+            bars.append((t.date(), px))
+    return bars
 
 def _stooq(sym):
     s = {"^GSPC": "^spx", "^IXIC": "^ndq", "^DJI": "^dji"}.get(sym, sym.lower().replace("-", ".") + ".us")
@@ -52,7 +59,7 @@ NAMES = {"_yahoo": "Yahoo Finance", "_stooq": "Stooq"}
 def quote(sym, exp=None):
     """(마지막 종가일, 전일 종가 대비 등락률%) 또는 None. Yahoo 우선, 기준일과 다르면 Stooq도 확인한다."""
     best = None
-    for fn in (_yahoo, _stooq):
+    for fn in (_yahoo,):   # Stooq는 자동 접근을 막아(스크립트 응답) 사용하지 않음
         try:
             bars = fn(sym)
             print(f"  [{fn.__name__}] {sym} 최근 종가일:", [str(b[0]) for b in bars[-3:]])
