@@ -73,10 +73,18 @@ def quote(sym, exp=None):
     return best
 
 def expected_session(now):
-    """지금 시각 기준 '방금 마감된' 미국 정규장 날짜. 주말이면 None(휴장)."""
+    """지금 시각 기준 '방금 마감된' 미국 정규장 날짜.
+    - 화~토(KST): 전날 미국장. 일요일(KST): 직전 장 없음 -> None.
+    - 월요일(KST): 새 장이 없으므로 직전 금요일 마감을 기준으로 한다(주말 뉴스 반영).
+    휴장일은 시세의 마지막 날짜가 기준일과 달라 collect()에서 걸러진다."""
+    k = now.astimezone(ZoneInfo("Asia/Seoul"))
+    if k.weekday() == 0: return (k - timedelta(days=3)).date()
     et = now.astimezone(ZoneInfo("America/New_York"))
     d = et.date() if et.hour >= 17 else (et - timedelta(days=1)).date()
     return d if d.weekday() < 5 else None
+
+def is_monday(now):
+    return now.astimezone(ZoneInfo("Asia/Seoul")).weekday() == 0
 
 def collect(now):
     """시세 수집. 마감 데이터(예상 세션일과 일치)만 쓴다. 불일치(휴장·미갱신)면 None."""
@@ -97,13 +105,13 @@ def collect(now):
         q = quote(sym, exp)
         if q and q[0] == exp: idx.append({"name": nm, "pct": round(q[1], 2)})
     print(f"마감 기준일 {exp}: 카테고리 {len(rows)}개, 지수 {len(idx)}개")
-    return {"session": str(exp), "rows": rows, "index": idx}
+    return {"session": str(exp), "rows": rows, "index": idx, "weekend": is_monday(now)}
 
-def fetch_news(per=12):
+def fetch_news(per=12, days=1):
     seen, out = set(), []
     for q in QUERIES:
         try:
-            es = feedparser.parse(f"{BASE}/search?q={urllib.parse.quote(q)}+when:1d&hl=ko&gl=KR&ceid=KR:ko").entries
+            es = feedparser.parse(f"{BASE}/search?q={urllib.parse.quote(q)}+when:{days}d&hl=ko&gl=KR&ceid=KR:ko").entries
         except Exception as e:
             print("피드 실패:", q, e); continue
         n = 0
@@ -125,7 +133,7 @@ PROMPT = """아래는 미국 증시 {sess}(미국 현지) 마감 결과(수치)�
 
 규칙:
 - reason: 그 카테고리가 오르거나 내린 이유를 한 줄(40자 이내)로. 아래 헤드라인에 근거가 있는 사실만 쓴다. 추정·전망 단정·기억에 의존한 내용 금지. 날짜는 쓰지 말 것. 등락 방향과 모순되는 이유는 쓰지 말 것. 근거가 되는 헤드라인이 없으면 reason을 정확히 "{none}"으로 쓰고 refs는 []로 둔다.
-- refs: 근거 헤드라인 번호 목록(0~3개).
+{weekend_rule}- refs: 근거 헤드라인 번호 목록(0~3개).
 - related: 이 카테고리의 미국 종목·이슈와 산업·밸류체인상 직접 연결되는 국내 코스피·코스닥 상장 기업 2~3개. 각 항목 {{"name":"정식 종목명","basis":"연결 근거 한 문장(어떤 제품·사업이 어떻게 이어지는지)"}}. 연결 근거를 구체적으로 쓸 수 없으면 넣지 말고 있는 만큼만. 확실하지 않으면 넣지 말 것. 매수·매도·목표가·전망 표현 금지.
 - category는 위 카테고리 이름을 글자 그대로 쓴다.
 - 오직 JSON만 출력: {{"rows":[{{"category":"","reason":"","refs":[],"related":[]}}]}}
@@ -134,13 +142,15 @@ PROMPT = """아래는 미국 증시 {sess}(미국 현지) 마감 결과(수치)�
 {lines}
 """
 
+WK = "- 이번 판은 금요일 마감 결과이고 헤드라인에는 주말 뉴스가 섞여 있다. 주말 뉴스는 '주말 보도' 등 시점을 밝혀 사실로만 쓰고, 금요일 등락의 원인이라고 단정하지 말 것.\n"
+
 def build(now, headlines, mk):
     econ.selftest()
     from summarize import _gemini
     sess = datetime.fromisoformat(mk["session"])
     table = "\n".join(f"- {r['category']} (ETF {r['etf']} {r['pct']:+.2f}%): 대표 종목 " + ", ".join(f"{u['name']} {u['pct']:+.1f}%" for u in r["us"]) for r in mk["rows"])
     lines = "\n".join(f"({i}) {h['title']} - {h['source']}" for i, h in enumerate(headlines, 1))
-    text = _gemini(PROMPT.format(sess=f"{sess.month}월 {sess.day}일", table=table, none=NONE_REASON, lines=lines)).strip()
+    text = _gemini(PROMPT.format(weekend_rule=WK if mk.get('weekend') else '', sess=f"{sess.month}월 {sess.day}일", table=table, none=NONE_REASON, lines=lines)).strip()
     got = {x["category"]: x for x in json.loads(text[text.find("{"): text.rfind("}") + 1])["rows"]}
     curated = {k: v for k, v in json.load(open(os.path.join(os.path.dirname(__file__), "..", "data", "stocks.json"), encoding="utf-8")).items() if not k.startswith("_")}
     out, srcs = [], []
@@ -161,7 +171,7 @@ def build(now, headlines, mk):
             s = headlines[i - 1]["source"]
             if s and s not in srcs: srcs.append(s)
         out.append({**r, "reason": reason, "related": [x[0] for x in rel], "basis": {x[0]: x[1] for x in rel}, "refs": refs})
-    return {"session": mk["session"], "index": mk["index"], "rows": out, "sources": srcs}
+    return {"session": mk["session"], "index": mk["index"], "rows": out, "sources": srcs, "weekend": mk.get("weekend", False)}
 
 WEEK = "월화수목금토일"
 UPC, DNC = "#FF5C5C", "#5CA8FF"   # 한국식: 상승 빨강, 하락 파랑
@@ -176,7 +186,7 @@ def render(path, data, now):
     s = datetime.fromisoformat(data["session"])
     d.text((60, 42), "데일리브리핑", font=F(30, True), fill="#8B949E")
     d.text((60, 84), "간밤 미국장", font=F(66, True), fill="white")
-    d.text((60, 166), f"{now:%Y.%m.%d} {WEEK[now.weekday()]}요일 · 미국 {s.month}/{s.day} 마감 기준", font=F(26, False), fill="#7FB8FF")
+    d.text((60, 166), f"{now:%Y.%m.%d} {WEEK[now.weekday()]}요일 · 미국 {s.month}/{s.day} 마감 기준" + (" · 주말 뉴스 반영" if data.get("weekend") else ""), font=F(26, False), fill="#7FB8FF")
     x = 60
     for it in data["index"]:
         col = UPC if it["pct"] >= 0 else DNC

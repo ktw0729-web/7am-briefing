@@ -28,7 +28,7 @@ def main():
         mk = usmarket.collect(now)
         if not mk or len(mk["rows"]) < 8:
             print("마감 데이터 없음(휴장·주말·미갱신) 또는 카테고리 부족 -> 게시하지 않음"); return
-        data = usmarket.build(now, usmarket.fetch_news(), mk)
+        data = usmarket.build(now, usmarket.fetch_news(days=3 if mk.get('weekend') else 1), mk)
     json.dump(data, open(f"{out}/us.json", "w", encoding="utf-8"), ensure_ascii=False, indent=2)
     usmarket.render(f"{out}/econ_card.png", data, now)
     print("카드 생성:", f"{out}/econ_card.png", f"({len(data['rows'])}개 카테고리, 마감일 {data['session']})")
@@ -51,7 +51,7 @@ def main():
     s = dt.date.fromisoformat(data["session"])
     idx = " · ".join(f"{i['name']} {'▲' if i['pct'] >= 0 else '▼'}{abs(i['pct']):.2f}%" for i in data["index"])
     text = (f"🇺🇸 {now.year}.{now.month}.{now.day} 간밤 미국장 (미국 {s.month}/{s.day} 마감)\n{idx}\n"
-            f"섹터별 등락 이유와 국내 관련 종목을 정리했습니다.\n※ 관련 종목은 참고용이며 투자 권유가 아닙니다.")
+            f"{'주말 뉴스를 반영해 ' if data.get('weekend') else ''}섹터별 등락 이유와 국내 관련 종목을 정리했습니다.\n※ 관련 종목은 참고용이며 투자 권유가 아닙니다.")
     root = _publish_safe(text, None, url)
     print("Threads:", root)
     ref = "시세: " + ", ".join(sorted(usmarket.USED)) + " 종가 기준(섹터 ETF 등락률)"
