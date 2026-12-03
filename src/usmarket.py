@@ -46,16 +46,21 @@ def _stooq(sym):
 USED = set()
 NAMES = {"_yahoo": "Yahoo Finance", "_stooq": "Stooq"}
 
-def quote(sym):
-    """(마지막 종가일, 전일 종가 대비 등락률%) 또는 None. Yahoo 우선, 실패 시 Stooq."""
+def quote(sym, exp=None):
+    """(마지막 종가일, 전일 종가 대비 등락률%) 또는 None. Yahoo 우선, 기준일과 다르면 Stooq도 확인한다."""
+    best = None
     for fn in (_yahoo, _stooq):
         try:
             bars = fn(sym)
+            print(f"  [{fn.__name__}] {sym} 최근 종가일:", [str(b[0]) for b in bars[-3:]])
             if len(bars) >= 2:
-                USED.add(NAMES[fn.__name__]); return bars[-1][0], (bars[-1][1] / bars[-2][1] - 1) * 100
+                q = (bars[-1][0], (bars[-1][1] / bars[-2][1] - 1) * 100)
+                if exp is None or q[0] == exp:
+                    USED.add(NAMES[fn.__name__]); return q
+                best = best or q
         except Exception as e:
             print(f"시세 조회 실패({fn.__name__}) {sym}: {str(e)[:80]}")
-    return None
+    return best
 
 def expected_session(now):
     """지금 시각 기준 '방금 마감된' 미국 정규장 날짜. 주말이면 None(휴장)."""
@@ -70,16 +75,16 @@ def collect(now):
         print("직전 미국장 없음(주말)"); return None
     rows, idx = [], []
     for name, etf, tks in CATS:
-        q = quote(etf)
+        q = quote(etf, exp)
         if not q or q[0] != exp:
             print(f"{name}({etf}) 데이터가 마감 기준일({exp})과 다름: {q}"); continue
         us = []
         for tk, kr in tks:
-            t = quote(tk)
+            t = quote(tk, exp)
             if t and t[0] == exp: us.append({"name": kr, "pct": round(t[1], 1)})
         rows.append({"category": name, "etf": etf, "pct": round(q[1], 2), "us": us})
     for sym, nm in INDEX:
-        q = quote(sym)
+        q = quote(sym, exp)
         if q and q[0] == exp: idx.append({"name": nm, "pct": round(q[1], 2)})
     print(f"마감 기준일 {exp}: 카테고리 {len(rows)}개, 지수 {len(idx)}개")
     return {"session": str(exp), "rows": rows, "index": idx}
