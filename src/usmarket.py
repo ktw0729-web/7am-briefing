@@ -34,6 +34,9 @@ def _yahoo(sym):
     res = r.json()["chart"]["result"][0]
     off = res["meta"].get("gmtoffset", 0)
     ts, cl = res["timestamp"], res["indicators"]["quote"][0]["close"]
+    m = res["meta"]
+    print(f"  [raw] {sym} 마지막3 원시:", [(str(datetime.utcfromtimestamp(t + off)), c) for t, c in zip(ts[-3:], cl[-3:])],
+          "| regularMarketTime:", datetime.utcfromtimestamp(m.get("regularMarketTime", 0) + off), "price:", m.get("regularMarketPrice"), "prevClose:", m.get("chartPreviousClose"))
     return [((datetime.utcfromtimestamp(t + off)).date(), c) for t, c in zip(ts, cl) if c is not None]
 
 def _stooq(sym):
