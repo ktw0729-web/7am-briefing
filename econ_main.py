@@ -16,6 +16,8 @@ def main():
     day = f"{now:%Y-%m-%d}"
     flag = f"history/posted_{day}_econ.flag"
     if os.getenv("DEDUP") == "1":
+        if now.weekday() == 5:
+            print("토요일은 09:00 '지난주 국장 주간 정리'(weekly.yml)로 대체 -> 미국장 카드는 건너뜀"); return
         if os.path.exists(flag):
             print("오늘 미국장 카드는 이미 게시됨 -> 건너뜀"); return
         late = now.hour * 60 + now.minute - SLOT
