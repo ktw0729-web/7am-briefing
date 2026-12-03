@@ -1,0 +1,44 @@
+name: econ-news
+on:
+  # 정기 실행은 cron-job.org 가 workflow_dispatch(timed=yes)로 호출한다(매일 07:30 KST 시작 -> 08:00 게시).
+  workflow_dispatch:
+    inputs:
+      args:
+        description: 'econ_main.py 옵션 (예: --dry-run, --sample --dry-run)'
+        required: false
+        default: ''
+      timed:
+        description: 'yes면 정기 실행처럼 동작(중복·지연 방지, 08:00까지 대기 후 게시)'
+        required: false
+        default: ''
+permissions:
+  contents: write
+concurrency:
+  group: econ-news-${{ github.run_id }}
+  cancel-in-progress: false
+jobs:
+  econ:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: 한글 글꼴
+        run: sudo apt-get install -y fonts-noto-cjk >/dev/null
+      - run: pip install -r requirements.txt
+      - run: python econ_main.py ${{ github.event.inputs.args }}
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          THREADS_ACCESS_TOKEN: ${{ secrets.THREADS_ACCESS_TOKEN }}
+          DEDUP: ${{ github.event.inputs.timed == 'yes' && '1' || '' }}
+      - name: Save history (게시 기록)
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A history || true
+          git diff --cached --quiet || (git commit -m "econ posted $(date -u +%FT%H)" && git pull --rebase -q && git push)
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: econ-output, path: out/ }

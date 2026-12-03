@@ -1,0 +1,137 @@
+{
+ "sources": [
+  "샘플"
+ ],
+ "rows": [
+  {
+   "sector": "철도 인프라",
+   "headline": "5차 철도망 계획안 103.6조원, GTX D·E·F 반영",
+   "mentioned": [],
+   "related": [
+    "현대로템",
+    "대아티아이",
+    "유신"
+   ],
+   "basis": {},
+   "refs": []
+  },
+  {
+   "sector": "반도체 공장",
+   "headline": "삼성 평택 P5 첫 공장 높이 75m, 2028년 가동 목표",
+   "mentioned": [
+    "삼성전자"
+   ],
+   "related": [
+    "한양이엔지",
+    "신성이엔지"
+   ],
+   "basis": {},
+   "refs": []
+  },
+  {
+   "sector": "반도체 소재",
+   "headline": "OCI, SK실트론과 폴리실리콘 6년간 8,065억원 공급 계약",
+   "mentioned": [
+    "OCI",
+    "SK실트론(비상장)"
+   ],
+   "related": [
+    "OCI홀딩스",
+    "솔브레인"
+   ],
+   "basis": {},
+   "refs": []
+  },
+  {
+   "sector": "전력기기",
+   "headline": "ABB, 일본 배전·제어 합작사 지분 51% 인수 추진",
+   "mentioned": [
+    "ABB(해외)"
+   ],
+   "related": [
+    "HD현대일렉트릭",
+    "효성중공업",
+    "LS ELECTRIC"
+   ],
+   "basis": {},
+   "refs": []
+  },
+  {
+   "sector": "자동차",
+   "headline": "현대차·기아 미국 1~11월 판매 173.2만 대, 전년比 3.5% 증가",
+   "mentioned": [
+    "현대차",
+    "기아"
+   ],
+   "related": [
+    "현대모비스",
+    "HL만도"
+   ],
+   "basis": {},
+   "refs": []
+  },
+  {
+   "sector": "AI 비서",
+   "headline": "'모두의 AI' 15일 출시 예정, 코레일 승차권 예매 연계 협약",
+   "mentioned": [
+    "코레일(비상장)"
+   ],
+   "related": [
+    "SK텔레콤",
+    "카카오",
+    "KT"
+   ],
+   "basis": {},
+   "refs": []
+  },
+  {
+   "sector": "유통",
+   "headline": "롯데 자체브랜드 식빵 누적 114만 개 돌파",
+   "mentioned": [],
+   "related": [
+    "롯데쇼핑",
+    "롯데웰푸드",
+    "이마트"
+   ],
+   "basis": {},
+   "refs": []
+  },
+  {
+   "sector": "화장품 수출",
+   "headline": "인천공항 1~10월 화장품 수출 36억 달러",
+   "mentioned": [],
+   "related": [
+    "에이피알",
+    "코스맥스",
+    "실리콘투"
+   ],
+   "basis": {},
+   "refs": []
+  },
+  {
+   "sector": "미국 증시",
+   "headline": "엔비디아 하락, 나스닥 0.4% 하락 · 다우 0.6% 상승",
+   "mentioned": [
+    "엔비디아(해외)"
+   ],
+   "related": [
+    "SK하이닉스",
+    "한미반도체"
+   ],
+   "basis": {},
+   "refs": []
+  },
+  {
+   "sector": "조선",
+   "headline": "(샘플) 조선 3사 LNG운반선 수주 관련 기사 요약",
+   "mentioned": [],
+   "related": [
+    "HD한국조선해양",
+    "한화오션",
+    "삼성중공업"
+   ],
+   "basis": {},
+   "refs": []
+  }
+ ]
+}
