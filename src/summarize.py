@@ -97,7 +97,7 @@ def _claude(prompt: str) -> str:
         model=MODEL, max_tokens=16000, messages=[{"role": "user", "content": prompt}])
     return "".join(b.text for b in msg.content if b.type == "text")
 
-def summarize(news: dict, n: int = 10, edition: str = "아침", edition_name: str = "브리핑", covered=()) -> dict:
+def build_prompt(news: dict, n: int = 10, edition: str = "아침", edition_name: str = "브리핑", covered=()):
     lines, flat = [], []
     for cat, items in news.items():
         for it in items:
@@ -106,6 +106,10 @@ def summarize(news: dict, n: int = 10, edition: str = "아침", edition_name: st
     now = datetime.now(ZoneInfo("Asia/Seoul"))
     today_kr = f"{now.year}년 {now.month}월 {now.day}일"
     prompt = PROMPT.format(today_kr=today_kr, n=n, edition=edition, edition_name=edition_name, covered=("; ".join(covered) or "없음"), headlines="\n".join(lines))
+    return prompt, flat, now
+
+def summarize(news: dict, n: int = 10, edition: str = "아침", edition_name: str = "브리핑", covered=()) -> dict:
+    prompt, flat, now = build_prompt(news, n, edition, edition_name, covered)
     import llm
     def ok(text):
         d = llm.json_obj(text); iss = d.get("issues") or []
@@ -114,7 +118,7 @@ def summarize(news: dict, n: int = 10, edition: str = "아침", edition_name: st
         if len(good) < max(1, int(n * 0.8)) or not str(d.get("intro", "")).strip(): return None   # 빈·부족한 결과는 게시하지 않고 다음 모델로
         return d
     if llm.available():
-        data, tag = llm.generate(prompt, ok, label="브리핑", max_tokens=16000, log_chars=1500)
+        data, tag = llm.generate(prompt, ok, label="브리핑", max_tokens=16000, log_chars=1500, min_out=9000)
     else:   # 무료 경로(Cloudflare·Groq·Gemini) 키가 전혀 없을 때만 기존 방식
         text = _claude(prompt).strip(); data = json.loads(text[text.find("{"): text.rfind("}") + 1])
     for x in data.get("issues", []):   # 웹페이지 '자세한 기사'용 원문 링크(article.py)

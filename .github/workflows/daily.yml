@@ -65,7 +65,8 @@ jobs:
       - run: python main.py --stage prepare ${{ github.event.inputs.args }}
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}   # 요약 2순위(1순위는 아래 CF_*, Workers AI). 시크릿이 있을 때만 사용
+          LLM_ORDER: groq,cf,gemini   # 요약 순서: Groq 먼저(Workers AI 뉴런은 이미지에 남김). 입력이 Groq 분당 한도를 넘으면 자동으로 cf로 넘어감
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}   # 무료 요약용. (ANTHROPIC_API_KEY를 다시 넣으면 Claude 일러스트 생성이 켜짐 = 유료)
           THREADS_USER_ID: ${{ secrets.THREADS_USER_ID }}
           THREADS_ACCESS_TOKEN: ${{ secrets.THREADS_ACCESS_TOKEN }}

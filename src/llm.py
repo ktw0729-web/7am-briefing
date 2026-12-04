@@ -7,6 +7,8 @@ import json, os, re, time, requests
 
 CF_MODELS = [("@cf/openai/gpt-oss-120b", (31.818, 68.182)), ("@cf/meta/llama-3.3-70b-instruct-fp8-fast", (26.668, 204.805))]   # (입력, 출력) 뉴런/1천 토큰
 GROQ_MODELS = ["openai/gpt-oss-120b", "llama-3.3-70b-versatile"]
+GROQ_TPM = {"openai/gpt-oss-120b": 8000, "llama-3.3-70b-versatile": 12000}   # 무료 티어 분당 토큰(요청한 입력+max_tokens가 여기에 잡힘)
+CHARS_PER_TOKEN = float(os.getenv("LLM_CHARS_PER_TOKEN", "1.1"))              # 한글 프롬프트 토큰 추정(보수적)
 NEURONS = 0.0   # 이 실행에서 쓴 Workers AI 뉴런 추정치(무료 한도: 하루 10,000, 이미지 생성과 공유)
 
 def json_obj(text):
@@ -49,15 +51,24 @@ def _chat(url, key, model, prompt, max_tokens, timeout):
         raise RuntimeError("빈 응답(reasoning만 소진했을 수 있음)")
     return text, j.get("usage") or {}
 
+def _groq(model, prompt, max_tokens):
+    """Groq 무료 분당 토큰 한도에 맞춰 max_tokens를 줄이고, 입력이 너무 커서 응답 공간이 없으면 건너뛴다(다음 공급자로)."""
+    tpm = GROQ_TPM.get(model, 8000); est = int(len(prompt) / CHARS_PER_TOKEN)
+    room = tpm - est - 300
+    need = int(os.getenv("LLM_MIN_OUT", "1500"))
+    if room < need:
+        raise RuntimeError(f"입력 약 {est}토큰 + 응답 공간 {need}토큰이 분당 한도 {tpm}를 넘어 건너뜀")
+    return _chat("https://api.groq.com/openai/v1/chat/completions", os.environ["GROQ_API_KEY"], model, prompt, min(max_tokens, room), 120)
+
 def _providers():
-    order = [x.strip() for x in os.getenv("LLM_ORDER", "cf,groq,gemini").split(",") if x.strip()]
+    order = [x.strip() for x in (os.getenv("LLM_ORDER") or "cf,groq,gemini").split(",") if x.strip()]
     out = []
     for o in order:
         if o == "cf" and os.getenv("CF_ACCOUNT_ID") and os.getenv("CF_API_TOKEN"):
             u = f"https://api.cloudflare.com/client/v4/accounts/{os.environ['CF_ACCOUNT_ID']}/ai/v1/chat/completions"
             out += [("cf", m, lambda p, mt, m=m, u=u: _chat(u, os.environ["CF_API_TOKEN"], m, p, mt, 240)) for m, _ in CF_MODELS]
         elif o == "groq" and os.getenv("GROQ_API_KEY"):
-            out += [("groq", m, lambda p, mt, m=m: _chat("https://api.groq.com/openai/v1/chat/completions", os.environ["GROQ_API_KEY"], m, p, mt, 120)) for m in GROQ_MODELS]
+            out += [("groq", m, lambda p, mt, m=m: _groq(m, p, mt)) for m in GROQ_MODELS]
         elif o == "gemini" and os.getenv("GEMINI_API_KEY"):
             def g(p, mt):
                 from summarize import _gemini_once
@@ -72,9 +83,11 @@ def _providers():
 def available():
     return bool(_providers())
 
-def generate(prompt, parse, label="", max_tokens=8000, log_chars=2500):
+def generate(prompt, parse, label="", max_tokens=8000, log_chars=2500, min_out=1500):
     """parse(text) -> 결과(쓸 수 있으면) 또는 None/예외(쓸 수 없으면 다음 모델). 반환: (결과, '공급자:모델')."""
     global NEURONS
+    os.environ["LLM_MIN_OUT"] = str(min_out)
+    print(f"[LLM {label}] 프롬프트 {len(prompt)}자 (추정 {int(len(prompt) / CHARS_PER_TOKEN)}토큰), 공급자 순서: {[f'{a}:{b}' for a, b, _ in _providers()]}")
     errs = []
     for prov, model, fn in _providers():
         tag = f"{prov}:{model}"
@@ -86,8 +99,8 @@ def generate(prompt, parse, label="", max_tokens=8000, log_chars=2500):
         extra = ""
         if prov == "cf" and pi is not None:
             rate = dict(CF_MODELS)[model]; n = (pi * rate[0] + (po or 0) * rate[1]) / 1000; NEURONS += n
-            extra = f" · 입력 {pi}·출력 {po} 토큰 ≈ {n:.0f} 뉴런(이 실행 누계 {NEURONS:.0f})"
-        elif pi is not None: extra = f" · 입력 {pi}·출력 {po} 토큰"
+            extra = f" · 입력 {pi}·출력 {po} 토큰 ≈ {n:.0f} 뉴런(이 실행 누계 {NEURONS:.0f}) · 글자/토큰 {len(prompt) / max(pi, 1):.2f}"
+        elif pi is not None: extra = f" · 입력 {pi}·출력 {po} 토큰 (프롬프트 {len(prompt)}자 → 글자/토큰 {len(prompt) / max(pi, 1):.2f})"
         print(f"[LLM {label}] 사용 모델: {tag}{extra}\n[LLM {label}] AI 원문 응답(앞 {log_chars}자 / 전체 {len(text)}자):\n{text[:log_chars]}")
         try:
             res = parse(text)
