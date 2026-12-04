@@ -2,6 +2,10 @@ name: llmtest
 on:
   workflow_dispatch:
     inputs:
+      script:
+        description: '실행할 스크립트'
+        required: false
+        default: 'scripts/measure_daily.py'
       order:
         description: 'LLM_ORDER (예: groq)'
         required: false
@@ -16,7 +20,7 @@ jobs:
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
       - run: pip install -r requirements.txt
-      - run: python scripts/measure_daily.py
+      - run: python ${{ github.event.inputs.script }}
         env:
           LLM_ORDER: ${{ github.event.inputs.order }}
           CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
