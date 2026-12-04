@@ -1,0 +1,99 @@
+"""요약용 LLM 공통 호출. 무료 경로만 사용한다.
+순서(기본): Cloudflare Workers AI(gpt-oss-120b -> llama-3.3-70b) -> Groq(GROQ_API_KEY 있을 때만) -> Gemini(예비).
+- LLM_ORDER 환경변수로 순서를 바꿀 수 있다(예: "groq,cf,gemini").
+- 응답을 parse(text)로 검사해 쓸 수 없는 결과(형식 오류·빈 결과)면 다음 모델로 넘어간다. 전부 실패하면 RuntimeError.
+- 사용 모델과 AI 원문 응답(앞부분), 토큰·뉴런 사용량을 로그에 남긴다."""
+import json, os, re, time, requests
+
+CF_MODELS = [("@cf/openai/gpt-oss-120b", (31.818, 68.182)), ("@cf/meta/llama-3.3-70b-instruct-fp8-fast", (26.668, 204.805))]   # (입력, 출력) 뉴런/1천 토큰
+GROQ_MODELS = ["openai/gpt-oss-120b", "llama-3.3-70b-versatile"]
+NEURONS = 0.0   # 이 실행에서 쓴 Workers AI 뉴런 추정치(무료 한도: 하루 10,000, 이미지 생성과 공유)
+
+def json_obj(text):
+    t = (text or "").strip()
+    t = re.sub(r"^```(?:json)?|```$", "", t, flags=re.M).strip()
+    return json.loads(t[t.find("{"): t.rfind("}") + 1])
+
+def _norm(s):
+    return re.sub(r"[\s·ㆍ・•\.,/()\[\]\-_&+~:]", "", str(s)).lower()
+
+def match_rows(needed, got):
+    """needed: 카테고리 이름 목록, got: 모델이 돌려준 행 목록(각 행에 'category'). {이름: 행}.
+    1) 공백·가운뎃점·기호를 무시한 정규화 비교 2) 한쪽이 다른 쪽을 포함 3) 그래도 안 맞으면 응답 순서로 매칭."""
+    out, used = {}, set()
+    for how in ("exact", "contain", "order"):
+        for i, nm in enumerate(needed):
+            if nm in out: continue
+            k = _norm(nm)
+            for j, x in enumerate(got):
+                if j in used: continue
+                xn = _norm(x.get("category", ""))
+                ok = (xn == k) if how == "exact" else ((bool(xn) and (xn in k or k in xn)) if how == "contain" else (j == i))
+                if ok:
+                    out[nm] = x; used.add(j)
+                    if how != "exact": print(f"  카테고리 매칭({'포함' if how == 'contain' else '응답 순서'}): '{nm}' <- '{x.get('category', '')}'")
+                    break
+    miss = [n for n in needed if n not in out]
+    print(f"카테고리 매칭: {len(out)}/{len(needed)}" + (f" (못 찾음: {miss})" if miss else ""))
+    return out
+
+def _chat(url, key, model, prompt, max_tokens, timeout):
+    r = requests.post(url, headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json"},
+                      json={"model": model, "messages": [{"role": "user", "content": prompt}], "max_tokens": max_tokens, "temperature": 0.2}, timeout=timeout)
+    if r.status_code != 200:
+        raise RuntimeError(f"HTTP {r.status_code} {r.text[:200]}")
+    j = r.json()
+    msg = (j.get("choices") or [{}])[0].get("message") or {}
+    text = msg.get("content") or ""
+    if not text.strip():
+        raise RuntimeError("빈 응답(reasoning만 소진했을 수 있음)")
+    return text, j.get("usage") or {}
+
+def _providers():
+    order = [x.strip() for x in os.getenv("LLM_ORDER", "cf,groq,gemini").split(",") if x.strip()]
+    out = []
+    for o in order:
+        if o == "cf" and os.getenv("CF_ACCOUNT_ID") and os.getenv("CF_API_TOKEN"):
+            u = f"https://api.cloudflare.com/client/v4/accounts/{os.environ['CF_ACCOUNT_ID']}/ai/v1/chat/completions"
+            out += [("cf", m, lambda p, mt, m=m, u=u: _chat(u, os.environ["CF_API_TOKEN"], m, p, mt, 240)) for m, _ in CF_MODELS]
+        elif o == "groq" and os.getenv("GROQ_API_KEY"):
+            out += [("groq", m, lambda p, mt, m=m: _chat("https://api.groq.com/openai/v1/chat/completions", os.environ["GROQ_API_KEY"], m, p, mt, 120)) for m in GROQ_MODELS]
+        elif o == "gemini" and os.getenv("GEMINI_API_KEY"):
+            def g(p, mt):
+                from summarize import _gemini_once
+                for k in range(2):
+                    try: return _gemini_once(p), {}
+                    except RuntimeError as e:
+                        if k == 0: print("Gemini 실패 -> 60초 후 한 번 더:", str(e)[:150]); time.sleep(60)
+                        else: raise
+            out.append(("gemini", "gemini", g))
+    return out
+
+def available():
+    return bool(_providers())
+
+def generate(prompt, parse, label="", max_tokens=8000, log_chars=2500):
+    """parse(text) -> 결과(쓸 수 있으면) 또는 None/예외(쓸 수 없으면 다음 모델). 반환: (결과, '공급자:모델')."""
+    global NEURONS
+    errs = []
+    for prov, model, fn in _providers():
+        tag = f"{prov}:{model}"
+        try:
+            text, usage = fn(prompt, max_tokens)
+        except Exception as e:
+            print(f"[LLM {label}] {tag} 호출 실패: {str(e)[:220]}"); errs.append(f"{tag}: {str(e)[:80]}"); continue
+        pi, po = usage.get("prompt_tokens"), usage.get("completion_tokens")
+        extra = ""
+        if prov == "cf" and pi is not None:
+            rate = dict(CF_MODELS)[model]; n = (pi * rate[0] + (po or 0) * rate[1]) / 1000; NEURONS += n
+            extra = f" · 입력 {pi}·출력 {po} 토큰 ≈ {n:.0f} 뉴런(이 실행 누계 {NEURONS:.0f})"
+        elif pi is not None: extra = f" · 입력 {pi}·출력 {po} 토큰"
+        print(f"[LLM {label}] 사용 모델: {tag}{extra}\n[LLM {label}] AI 원문 응답(앞 {log_chars}자 / 전체 {len(text)}자):\n{text[:log_chars]}")
+        try:
+            res = parse(text)
+        except Exception as e:
+            print(f"[LLM {label}] {tag} 응답 해석 실패: {str(e)[:200]}"); errs.append(f"{tag}: 해석 실패"); continue
+        if res is None:
+            print(f"[LLM {label}] {tag} 결과가 비었거나 기준 미달 -> 다음 모델로"); errs.append(f"{tag}: 빈 결과"); continue
+        return res, tag
+    raise RuntimeError(f"[{label}] 모든 모델이 실패하거나 빈 결과: " + " | ".join(errs))

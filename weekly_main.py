@@ -29,7 +29,10 @@ def main():
         print(f"기간 {win['mon']}~{win['fri']} 거래일 {win['ndays']}일, 기준일 {win['base']} -> 종료일 {win['end']}, 지수 {win['idx']}")
         rows = krweekly.compute(win)
         if len(rows) < 10: print("계산된 업종이 너무 적음 -> 게시하지 않음"); sys.exit(1)
-        data = krweekly.build(win, rows)
+        try:
+            data = krweekly.build(win, rows)
+        except RuntimeError as e:
+            print("::error::주간 정리 생성 실패(빈 결과 게시 방지):", e); sys.exit(1)
     json.dump(data, open(f"{out}/weekly.json", "w", encoding="utf-8"), ensure_ascii=False, indent=2)
     krweekly.render(f"{out}/weekly_up.png", data, "up", now); krweekly.render(f"{out}/weekly_down.png", data, "down", now)
     for k in ("up", "down"):

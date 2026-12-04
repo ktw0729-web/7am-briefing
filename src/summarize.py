@@ -106,9 +106,17 @@ def summarize(news: dict, n: int = 10, edition: str = "아침", edition_name: st
     now = datetime.now(ZoneInfo("Asia/Seoul"))
     today_kr = f"{now.year}년 {now.month}월 {now.day}일"
     prompt = PROMPT.format(today_kr=today_kr, n=n, edition=edition, edition_name=edition_name, covered=("; ".join(covered) or "없음"), headlines="\n".join(lines))
-    text = (_gemini(prompt) if os.getenv("GEMINI_API_KEY") else _claude(prompt)).strip()
-    text = text[text.find("{"): text.rfind("}") + 1]
-    data = json.loads(text)
+    import llm
+    def ok(text):
+        d = llm.json_obj(text); iss = d.get("issues") or []
+        good = [x for x in iss if str(x.get("title", "")).strip() and str(x.get("summary", "")).strip() and str(x.get("narration", "")).strip()]
+        print(f"이슈 {len(iss)}개 중 제목·요약·나레이션이 모두 있는 것 {len(good)}개")
+        if len(good) < max(1, int(n * 0.8)) or not str(d.get("intro", "")).strip(): return None   # 빈·부족한 결과는 게시하지 않고 다음 모델로
+        return d
+    if llm.available():
+        data, tag = llm.generate(prompt, ok, label="브리핑", max_tokens=16000, log_chars=1500)
+    else:   # 무료 경로(Cloudflare·Groq·Gemini) 키가 전혀 없을 때만 기존 방식
+        text = _claude(prompt).strip(); data = json.loads(text[text.find("{"): text.rfind("}") + 1])
     for x in data.get("issues", []):   # 웹페이지 '자세한 기사'용 원문 링크(article.py)
         refs = [int(r) for r in (x.get("refs") or []) if str(r).strip().isdigit() and 1 <= int(r) <= len(flat)]
         x["links"] = [flat[r - 1]["link"] for r in refs if flat[r - 1].get("link")]

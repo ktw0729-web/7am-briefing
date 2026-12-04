@@ -145,33 +145,43 @@ PROMPT = """아래는 미국 증시 {sess}(미국 현지) 마감 결과(수치)�
 WK = "- 이번 판은 금요일 마감 결과이고 헤드라인에는 주말 뉴스가 섞여 있다. 주말 뉴스는 '주말 보도' 등 시점을 밝혀 사실로만 쓰고, 금요일 등락의 원인이라고 단정하지 말 것.\n"
 
 def build(now, headlines, mk):
+    import llm
     econ.selftest()
-    from summarize import _gemini
     sess = datetime.fromisoformat(mk["session"])
     table = "\n".join(f"- {r['category']} (ETF {r['etf']} {r['pct']:+.2f}%): 대표 종목 " + ", ".join(f"{u['name']} {u['pct']:+.1f}%" for u in r["us"]) for r in mk["rows"])
     lines = "\n".join(f"({i}) {h['title']} - {h['source']}" for i, h in enumerate(headlines, 1))
-    text = _gemini(PROMPT.format(weekend_rule=WK if mk.get('weekend') else '', sess=f"{sess.month}월 {sess.day}일", table=table, none=NONE_REASON, lines=lines)).strip()
-    got = {x["category"]: x for x in json.loads(text[text.find("{"): text.rfind("}") + 1])["rows"]}
+    prompt = PROMPT.format(weekend_rule=WK if mk.get("weekend") else "", sess=f"{sess.month}월 {sess.day}일", table=table, none=NONE_REASON, lines=lines)
     curated = {k: v for k, v in json.load(open(os.path.join(os.path.dirname(__file__), "..", "data", "stocks.json"), encoding="utf-8")).items() if not k.startswith("_")}
-    out, srcs = [], []
-    for r in mk["rows"]:
-        g = got.get(r["category"], {})
-        refs = [int(x) for x in g.get("refs", []) if str(x).isdigit() and 1 <= int(x) <= len(headlines)]
-        reason = (g.get("reason") or "").strip()
-        if not refs or not reason: reason = NONE_REASON                 # 근거 헤드라인이 없으면 이유를 쓰지 않는다
-        if reason == NONE_REASON: refs = []
-        rel = []
-        for m in g.get("related", []):
-            nm, basis = m.get("name", "").strip(), m.get("basis", "").strip()
-            if not nm or len(basis) < 8 or nm in [x[0] for x in rel]: continue
-            if not econ.verified(nm, curated): print("관련 종목 검증 실패, 제외:", nm); continue
-            rel.append((nm, basis))
-        rel = rel[:3]
-        for i in refs:
-            s = headlines[i - 1]["source"]
-            if s and s not in srcs: srcs.append(s)
-        out.append({**r, "reason": reason, "related": [x[0] for x in rel], "basis": {x[0]: x[1] for x in rel}, "refs": refs})
-    return {"session": mk["session"], "index": mk["index"], "rows": out, "sources": srcs, "weekend": mk.get("weekend", False)}
+    cats = [r["category"] for r in mk["rows"]]
+
+    def assemble(text):
+        got = llm.match_rows(cats, llm.json_obj(text)["rows"])
+        out, srcs = [], []
+        for r in mk["rows"]:
+            g = got.get(r["category"], {})
+            refs = [int(x) for x in g.get("refs", []) if str(x).isdigit() and 1 <= int(x) <= len(headlines)]
+            reason = (g.get("reason") or "").strip()
+            if not refs or not reason: reason = NONE_REASON                 # 근거 헤드라인이 없으면 이유를 쓰지 않는다
+            if reason == NONE_REASON: refs = []
+            rel = []
+            for m in g.get("related", []):
+                nm, basis = m.get("name", "").strip(), m.get("basis", "").strip()
+                if not nm or len(basis) < 8 or nm in [x[0] for x in rel]: continue
+                if not econ.verified(nm, curated): print("관련 종목 검증 실패, 제외:", nm); continue
+                rel.append((nm, basis))
+            rel = rel[:3]
+            for i in refs:
+                sname = headlines[i - 1]["source"]
+                if sname and sname not in srcs: srcs.append(sname)
+            out.append({**r, "reason": reason, "related": [x[0] for x in rel], "basis": {x[0]: x[1] for x in rel}, "refs": refs})
+        empty = sum(1 for r in out if r["reason"] == NONE_REASON and not r["related"])
+        print(f"이유·관련 종목이 모두 빈 카테고리: {empty}/{len(out)}")
+        if empty * 2 >= len(out): return None     # 절반 이상이 비면 쓰지 않는다(다음 모델로)
+        return {"session": mk["session"], "index": mk["index"], "rows": out, "sources": srcs, "weekend": mk.get("weekend", False)}
+
+    data, tag = llm.generate(prompt, assemble, label="미국장", max_tokens=6000)
+    data["model"] = tag
+    return data
 
 WEEK = "월화수목금토일"
 UPC, DNC = "#FF5C5C", "#5CA8FF"   # 한국식: 상승 빨강, 하락 파랑

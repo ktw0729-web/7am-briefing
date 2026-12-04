@@ -134,27 +134,38 @@ PROMPT = """아래는 지난주({span}) 국내 증시 업종별 주간 등락(�
 """
 
 def build(win, rows):
-    from summarize import _gemini
+    import llm
     up = [r for r in sorted(rows, key=lambda r: -r["pct"]) if r["pct"] > 0][:5]
     dn = [r for r in sorted(rows, key=lambda r: r["pct"]) if r["pct"] < 0][:5]
     sel = up + dn
+    if len(sel) < 6: raise RuntimeError(f"상승·하락 업종이 너무 적음({len(up)}/{len(dn)})")
     heads = fetch_news([r["name"] for r in sel])
     table = "\n".join(f"- {r['name']} {r['pct']:+.2f}% (대표: " + ", ".join(f"{n} {p:+.1f}%" for n, p in r["stocks"]) + ")" for r in sel)
     lines = "\n".join(f"({i}) [{h['sector']}] {h['title']} - {h['source']}" for i, h in enumerate(heads, 1))
     span = f"{win['base']:%m/%d} 종가~{win['end']:%m/%d} 종가"
-    t = _gemini(PROMPT.format(span=span, table=table, none=NONE_REASON, lines=lines)).strip()
-    got = {x["category"]: x for x in json.loads(t[t.find("{"): t.rfind("}") + 1])["rows"]}
-    srcs = []
-    for r in sel:
-        g = got.get(r["name"], {})
-        refs = [int(x) for x in g.get("refs", []) if str(x).isdigit() and 1 <= int(x) <= len(heads)]
-        reason = (g.get("reason") or "").strip()
-        if not refs or not reason or reason == NONE_REASON: reason, refs = NONE_REASON, []
-        r["reason"] = reason
-        for i in refs:
-            s = heads[i - 1]["source"]
-            if s and s not in srcs: srcs.append(s)
-    return {"win": {k: (str(v) if isinstance(v, date) else v) for k, v in win.items()}, "up": up, "down": dn, "sources": srcs}
+    prompt = PROMPT.format(span=span, table=table, none=NONE_REASON, lines=lines)
+    names = [r["name"] for r in sel]
+
+    def assemble(text):
+        got = llm.match_rows(names, llm.json_obj(text)["rows"])
+        res, srcs = {}, []
+        for r in sel:
+            g = got.get(r["name"], {})
+            refs = [int(x) for x in g.get("refs", []) if str(x).isdigit() and 1 <= int(x) <= len(heads)]
+            reason = (g.get("reason") or "").strip()
+            if not refs or not reason or reason == NONE_REASON: reason, refs = NONE_REASON, []
+            res[r["name"]] = reason
+            for i in refs:
+                s_ = heads[i - 1]["source"]
+                if s_ and s_ not in srcs: srcs.append(s_)
+        none = sum(1 for v in res.values() if v == NONE_REASON)
+        print(f"이유 없음(확인 안 됨) 업종: {none}/{len(sel)}")
+        if none >= 0.8 * len(sel): return None     # 거의 다 비면 매칭·응답 이상으로 보고 다음 모델로
+        return res, srcs
+
+    (res, srcs), tag = llm.generate(prompt, assemble, label="주간", max_tokens=6000)
+    for r in sel: r["reason"] = res[r["name"]]
+    return {"win": {k: (str(v) if isinstance(v, date) else v) for k, v in win.items()}, "up": up, "down": dn, "sources": srcs, "model": tag}
 
 UPC, DNC = "#FF5C5C", "#5CA8FF"
 

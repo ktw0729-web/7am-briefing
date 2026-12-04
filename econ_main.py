@@ -30,7 +30,10 @@ def main():
         mk = usmarket.collect(now)
         if not mk or len(mk["rows"]) < 8:
             print("마감 데이터 없음(휴장·주말·미갱신) 또는 카테고리 부족 -> 게시하지 않음"); return
-        data = usmarket.build(now, usmarket.fetch_news(days=3 if mk.get('weekend') else 1), mk)
+        try:
+            data = usmarket.build(now, usmarket.fetch_news(days=3 if mk.get('weekend') else 1), mk)
+        except RuntimeError as e:
+            print("::error::미국장 카드 생성 실패(빈 결과 게시 방지):", e); sys.exit(1)
     json.dump(data, open(f"{out}/us.json", "w", encoding="utf-8"), ensure_ascii=False, indent=2)
     usmarket.render(f"{out}/econ_card.png", data, now)
     print("카드 생성:", f"{out}/econ_card.png", f"({len(data['rows'])}개 카테고리, 마감일 {data['session']})")
