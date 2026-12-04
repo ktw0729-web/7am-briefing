@@ -6,8 +6,8 @@
 import json, os, re, time, requests
 
 CF_MODELS = [("@cf/openai/gpt-oss-120b", (31.818, 68.182)), ("@cf/meta/llama-3.3-70b-instruct-fp8-fast", (26.668, 204.805))]   # (입력, 출력) 뉴런/1천 토큰
-GROQ_MODELS = ["openai/gpt-oss-120b", "llama-3.3-70b-versatile"]
-GROQ_TPM = {"openai/gpt-oss-120b": 8000, "llama-3.3-70b-versatile": 12000}   # 무료 티어 분당 토큰(요청한 입력+max_tokens가 여기에 잡힘)
+GROQ_MODELS = ["openai/gpt-oss-120b", "openai/gpt-oss-20b"]   # llama-3.3-70b-versatile은 이 계정 모델 목록에 없음(404)
+GROQ_TPM = {"openai/gpt-oss-120b": 8000, "openai/gpt-oss-20b": 8000}   # 무료 티어 분당 토큰(요청한 입력+max_tokens가 여기에 잡힘)
 CHARS_PER_TOKEN = float(os.getenv("LLM_CHARS_PER_TOKEN", "1.3"))   # 실측 한글 프롬프트 약 1.4자/토큰 -> 약간 보수적으로              # 한글 프롬프트 토큰 추정(보수적)
 NEURONS = 0.0   # 이 실행에서 쓴 Workers AI 뉴런 추정치(무료 한도: 하루 10,000, 이미지 생성과 공유)
 
