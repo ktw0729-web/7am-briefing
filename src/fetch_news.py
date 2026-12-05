@@ -16,7 +16,7 @@ FEEDS = {
 EXCLUDE = ["조선일보", "Chosun"]
 
 # 주말(KST)엔 장이 안 열려 금요일 장 기사가 '오늘'로 나가므로 주식·증시 기사를 뺀다
-STOCK = re.compile(r"코스피|코스닥|나스닥|나스다크|다우|S&P|증시|주식|주가|환율|원·?달러|특징주|종목|시총|시가총액|공매도|사이드카|외국인 순매|ETF", re.I)
+STOCK = re.compile(r"코스피|코스닥|나스닥|나스다크|다우|S&P|증시|주식|주가|환율|원·?달러|특징주|종목|시총|시가총액|공매도|사이드카|외국인 순매|ETF|비트코인|이더리움|암호화폐|가상자산", re.I)
 
 def is_weekend(now=None):
     return (now or datetime.now(ZoneInfo("Asia/Seoul"))).weekday() >= 5

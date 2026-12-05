@@ -107,7 +107,7 @@ def build_prompt(news: dict, n: int = 10, edition: str = "아침", edition_name:
             lines.append(f"[{cat}] ({len(flat)}) {it['title']}" + (f" [{int(it['pub'][5:7])}/{int(it['pub'][8:])} 발행]" if it.get("pub") and it["pub"] != now.strftime("%Y-%m-%d") else ""))
 
     today_kr = f"{now.year}년 {now.month}월 {now.day}일"
-    wk = "오늘은 주말(장이 열리지 않는 날)이므로 코스피·코스닥·나스닥·다우·S&P·환율·증시 마감·특징주·종목 주가 등 주식·증시 기사는 이슈로 고르지 말고 다른 분야 기사로 채울 것.\n" if now.weekday() >= 5 else ""
+    wk = "오늘은 주말(장이 열리지 않는 날)이므로 코스피·코스닥·나스닥·다우·S&P·환율·증시 마감·특징주·종목 주가·비트코인 등 가상자산 시세 등 주식·증시·시세 기사는 이슈로 고르지 말고 다른 분야 기사로 채울 것.\n" if now.weekday() >= 5 else ""
     prompt = PROMPT.format(weekend_rule=wk, today_kr=today_kr, n=n, edition=edition, edition_name=edition_name, covered=("; ".join(covered) or "없음"), headlines="\n".join(lines))
     return prompt, flat, now
 
