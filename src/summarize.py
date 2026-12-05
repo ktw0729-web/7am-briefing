@@ -112,14 +112,16 @@ def build_prompt(news: dict, n: int = 10, edition: str = "아침", edition_name:
     return prompt, flat, now
 
 def summarize(news: dict, n: int = 10, edition: str = "아침", edition_name: str = "브리핑", covered=()) -> dict:
-    prompt, flat, now = build_prompt(news, n, edition, edition_name, covered)
+    wk = datetime.now(ZoneInfo("Asia/Seoul")).weekday() >= 5
+    prompt, flat, now = build_prompt(news, n + 3 if wk else n, edition, edition_name, covered)   # 주말엔 제외분을 채우려 여유분을 더 받는다
     import llm
     def ok(text):
         d = llm.json_obj(text); iss = d.get("issues") or []
         if now.weekday() >= 5:   # 프롬프트를 어긴 주식 이슈는 게시 전에 제거
             from fetch_news import STOCK
-            kept = [x for x in iss if not STOCK.search(f"{x.get('title','')} {x.get('summary','')}")]
-            if len(kept) < len(iss): print(f"주말: 주식·증시 이슈 {len(iss) - len(kept)}개 제거"); d["issues"] = iss = kept
+            kept = [x for x in iss if not STOCK.search(f"{x.get('title','')} {x.get('summary','')} {x.get('narration','')}")]
+            if len(kept) < len(iss): print(f"주말: 주식·증시 이슈 {len(iss) - len(kept)}개 제거")
+            d["issues"] = iss = kept[:n]
         good = [x for x in iss if str(x.get("title", "")).strip() and str(x.get("summary", "")).strip() and str(x.get("narration", "")).strip()]
         print(f"이슈 {len(iss)}개 중 제목·요약·나레이션이 모두 있는 것 {len(good)}개")
         if len(good) < max(1, int(n * 0.8)) or not str(d.get("intro", "")).strip(): return None   # 빈·부족한 결과는 게시하지 않고 다음 모델로
