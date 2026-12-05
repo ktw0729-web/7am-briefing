@@ -7,6 +7,7 @@ MODEL = os.getenv("CLAUDE_MODEL", "claude-sonnet-5-5")
 
 PROMPT = """아래는 지금 시점의 분야별 뉴스 헤드라인(언론사 포함)이다.
 오늘 날짜는 {today_kr}(한국시간)이다. 날짜를 언급해야 한다면 반드시 이 날짜만 쓰고, 헤드라인 속 다른 날짜나 추측한 날짜는 쓰지 말 것.
+{weekend_rule}헤드라인 끝에 '[M/D 발행]'이 붙은 기사는 오늘 나온 기사가 아니다. 그 사건을 쓸 때 '오늘'이라고 쓰지 말고 발행일 기준으로 '어제'(하루 전) 또는 'M월 D일'로 정확히 쓸 것. 표시가 없는 기사는 오늘 발행이다. 증시·환율 기사는 특히 '오늘'이라는 표현을 쓰지 말고 장이 열린 날짜를 밝힐 것.
 이번 판은 [{edition}판]이다. 같은 사건을 다룬 기사는 하나로 묶어, 오늘의 핵심 이슈 {n}개를 골라라.
 선정 기준(중요도 순): ① 여러 언론사가 동시에 다루는 사건(헤드라인에 같은 사건이 몇 번 나오는지 세어 많을수록 중요) ② 국민 생활·경제·안보에 미치는 영향 범위 ③ 새로운 진전·발표가 있는 사건 ④ 단순 연예·스포츠·가십·홍보성 기사는 제외.
 분야는 억지로 균등하게 맞추지 말고 중요도를 우선하되, 한 분야가 {n}개 중 4개를 넘지 않게 하고 가능하면 3개 이상의 분야를 포함할 것.
@@ -98,14 +99,16 @@ def _claude(prompt: str) -> str:
     return "".join(b.text for b in msg.content if b.type == "text")
 
 def build_prompt(news: dict, n: int = 10, edition: str = "아침", edition_name: str = "브리핑", covered=()):
+    now = datetime.now(ZoneInfo("Asia/Seoul"))
     lines, flat = [], []
     for cat, items in news.items():
         for it in items:
             flat.append(it)
-            lines.append(f"[{cat}] ({len(flat)}) {it['title']}")
-    now = datetime.now(ZoneInfo("Asia/Seoul"))
+            lines.append(f"[{cat}] ({len(flat)}) {it['title']}" + (f" [{int(it['pub'][5:7])}/{int(it['pub'][8:])} 발행]" if it.get("pub") and it["pub"] != now.strftime("%Y-%m-%d") else ""))
+
     today_kr = f"{now.year}년 {now.month}월 {now.day}일"
-    prompt = PROMPT.format(today_kr=today_kr, n=n, edition=edition, edition_name=edition_name, covered=("; ".join(covered) or "없음"), headlines="\n".join(lines))
+    wk = "오늘은 주말(장이 열리지 않는 날)이므로 코스피·코스닥·나스닥·다우·S&P·환율·증시 마감·특징주·종목 주가 등 주식·증시 기사는 이슈로 고르지 말고 다른 분야 기사로 채울 것.\n" if now.weekday() >= 5 else ""
+    prompt = PROMPT.format(weekend_rule=wk, today_kr=today_kr, n=n, edition=edition, edition_name=edition_name, covered=("; ".join(covered) or "없음"), headlines="\n".join(lines))
     return prompt, flat, now
 
 def summarize(news: dict, n: int = 10, edition: str = "아침", edition_name: str = "브리핑", covered=()) -> dict:
@@ -113,6 +116,10 @@ def summarize(news: dict, n: int = 10, edition: str = "아침", edition_name: st
     import llm
     def ok(text):
         d = llm.json_obj(text); iss = d.get("issues") or []
+        if now.weekday() >= 5:   # 프롬프트를 어긴 주식 이슈는 게시 전에 제거
+            from fetch_news import STOCK
+            kept = [x for x in iss if not STOCK.search(f"{x.get('title','')} {x.get('summary','')}")]
+            if len(kept) < len(iss): print(f"주말: 주식·증시 이슈 {len(iss) - len(kept)}개 제거"); d["issues"] = iss = kept
         good = [x for x in iss if str(x.get("title", "")).strip() and str(x.get("summary", "")).strip() and str(x.get("narration", "")).strip()]
         print(f"이슈 {len(iss)}개 중 제목·요약·나레이션이 모두 있는 것 {len(good)}개")
         if len(good) < max(1, int(n * 0.8)) or not str(d.get("intro", "")).strip(): return None   # 빈·부족한 결과는 게시하지 않고 다음 모델로
