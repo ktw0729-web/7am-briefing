@@ -1,0 +1,33 @@
+name: repost-pending
+on:
+  workflow_dispatch:
+    inputs:
+      pending_file:
+        description: '검수 끝난 승인 대기 파일(예: history/pending_2026-12-05_evening.json)'
+        required: true
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -r requirements.txt
+      - run: python main.py --stage publish
+        env:
+          PENDING: ${{ github.event.inputs.pending_file }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          THREADS_USER_ID: ${{ secrets.THREADS_USER_ID }}
+          THREADS_ACCESS_TOKEN: ${{ secrets.THREADS_ACCESS_TOKEN }}
+          IG_ACCESS_TOKEN: ${{ secrets.IG_TOKEN }}
+          IG_USER_ID: "17841475244640305"
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+      - name: 기록 저장
+        run: |
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add history || true
+          git diff --cached --quiet || (git commit -m "history repost" && git pull --rebase -q && git push)
