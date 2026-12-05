@@ -40,12 +40,21 @@ def split_paragraphs(text: str, per: int = 2) -> list[str]:
         paras = [" ".join(sents[i:i + per]) for i in range(0, len(sents), per)] or [text.strip()]
     return paras
 
+def _expire(day, key, now):
+    """지난 판은 다시 올라가지 않게: 게시 기록(flag)을 '만료'로 남기고 승인 대기 파일을 지운다."""
+    os.makedirs("history", exist_ok=True)
+    open(os.path.join("history", f"posted_{day}_{key}.flag"), "w").write(f"expired-not-posted {now.isoformat()}")
+    try: os.remove(os.path.join("history", f"pending_{day}_{key}.json"))
+    except OSError: pass
+
 def publish_stage():
     """승인 후 단계: 유튜브 공개 전환 + Threads + 인스타그램 게시."""
     pend = json.load(open(os.getenv("PENDING", "pending/pending.json"), encoding="utf-8")); threads_err = None
     now = dt.datetime.now(ZoneInfo("Asia/Seoul"))
     key, day, slot = pend["key"], pend["day"], pend["slot"]
     flag = os.path.join("history", f"posted_{day}_{key}.flag")
+    if day != f"{now:%Y-%m-%d}":
+        print(f"{day} {key}판은 지난 날짜 -> 게시하지 않음"); _expire(day, key, now); return
     if pend["scheduled"]:
         if os.path.exists(flag):
             print("이미 게시된 판 -> 건너뜀"); return
@@ -53,7 +62,7 @@ def publish_stage():
         slot_dt = dt.datetime.fromisoformat(day).replace(hour=slot // 60, minute=slot % 60, tzinfo=ZoneInfo("Asia/Seoul"))
         late = (now - slot_dt).total_seconds() / 60
         if late > 150:
-            print(f"승인이 목표 시각보다 {int(late)}분 늦음 -> 게시하지 않음(영상은 비공개 유지)"); return
+            print(f"승인이 목표 시각보다 {int(late)}분 늦음 -> 게시하지 않음(영상은 비공개 유지)"); _expire(day, key, now); return
         if late < 0:
             print(f"목표 시각 {slot_dt:%H:%M}까지 {int(-late*60)}초 대기"); time.sleep(-late * 60)
     brand.current["name"] = pend["edition_name"]
