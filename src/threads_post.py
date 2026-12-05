@@ -4,26 +4,48 @@ import brand
 
 API = "https://graph.threads.net/v1.0"
 
-def _publish(text, reply_to=None, image_url=None):
-    uid, tok = "me", "".join(os.environ["THREADS_ACCESS_TOKEN"].split()).strip("\"'")  # 토큰 주인 계정으로 게시(사용자 ID 불필요). 붙여넣기 중 섞인 공백·줄바꿈·따옴표는 제거
+def _tok():
+    return "".join(os.environ["THREADS_ACCESS_TOKEN"].split()).strip("\"'")  # 붙여넣기 중 섞인 공백·줄바꿈·따옴표 제거
+
+def _wait_ready(cid, tok, limit=60):
+    """컨테이너가 FINISHED가 될 때까지 상태를 조회(공식 권장). 조회 자체가 안 되면(생성 직후 전파 지연) 계속 기다린다."""
+    st = "?"
+    for _ in range(limit // 4):
+        try:
+            j = requests.get(f"{API}/{cid}", params={"fields": "status,error_message", "access_token": tok}, timeout=30).json()
+            st = j.get("status", "?")
+            if st == "FINISHED": return
+            if st in ("ERROR", "EXPIRED"): raise RuntimeError(f"컨테이너 {st}: {j.get('error_message')}")
+        except requests.RequestException: pass
+        time.sleep(4)
+    print(f"컨테이너 {cid} 상태 확인 시간 초과(마지막 상태 {st}) -> 게시 시도")
+
+def _publish_once(text, reply_to, image_url, tok):
     data = {"media_type": "IMAGE" if image_url else "TEXT", "access_token": tok}
-    if text:
-        data["text"] = text[:500]
-    if image_url:
-        data["image_url"] = image_url
-    if reply_to:
-        data["reply_to_id"] = reply_to
-    c = requests.post(f"{API}/{uid}/threads", data=data, timeout=30)
-    cj = c.json()
+    if text: data["text"] = text[:500]
+    if image_url: data["image_url"] = image_url
+    if reply_to: data["reply_to_id"] = reply_to
+    c = requests.post(f"{API}/me/threads", data=data, timeout=30); cj = c.json()
     if "id" not in cj:
         raise RuntimeError(f"Threads 컨테이너 생성 실패 {c.status_code}: {cj}")
-    time.sleep(8 if image_url else 3)
-    for attempt in range(4):   # 이미지는 처리 중이면 실패할 수 있어 재시도
-        r = requests.post(f"{API}/{uid}/threads_publish", data={"creation_id": cj["id"], "access_token": tok}, timeout=30)
-        if r.ok:
-            return r.json()["id"]
-        time.sleep(6)
+    _wait_ready(cj["id"], tok)
+    for _ in range(3):
+        r = requests.post(f"{API}/me/threads_publish", data={"creation_id": cj["id"], "access_token": tok}, timeout=30)
+        if r.ok: return r.json()["id"]
+        time.sleep(8)
     raise RuntimeError(f"Threads 게시 실패 {r.status_code}: {r.text}")
+
+def _publish(text, reply_to=None, image_url=None):
+    """12/5 굿모닝판: 컨테이너는 만들어졌는데 게시 시점에 'Media Not Found'(4279009)가 이미지·텍스트 모두에서 났다(API 쪽 일시 장애).
+    같은 컨테이너만 재시도하지 않고 컨테이너를 새로 만들어 간격을 늘려가며 다시 시도한다."""
+    tok = _tok(); err = None
+    for wait in ((0, 15) if image_url else (0, 15, 45, 90)):   # 이미지는 곧바로 텍스트 대체가 가능하니 짧게
+        time.sleep(wait)
+        try:
+            return _publish_once(text, reply_to, image_url, tok)
+        except RuntimeError as e:
+            err = e; print(f"Threads 게시 재시도({wait}초 뒤 다음 시도):", str(e)[:200])
+    raise err
 
 def _publish_safe(text, reply_to, image_url, image_only=False):
     """이미지 게시가 실패하면 텍스트만으로 게시해 스레드가 끊기지 않게 한다. image_only면 이미지에는 글을 붙이지 않는다."""

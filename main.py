@@ -42,7 +42,7 @@ def split_paragraphs(text: str, per: int = 2) -> list[str]:
 
 def publish_stage():
     """승인 후 단계: 유튜브 공개 전환 + Threads + 인스타그램 게시."""
-    pend = json.load(open(os.getenv("PENDING", "pending/pending.json"), encoding="utf-8"))
+    pend = json.load(open(os.getenv("PENDING", "pending/pending.json"), encoding="utf-8")); threads_err = None
     now = dt.datetime.now(ZoneInfo("Asia/Seoul"))
     key, day, slot = pend["key"], pend["day"], pend["slot"]
     flag = os.path.join("history", f"posted_{day}_{key}.flag")
@@ -68,7 +68,10 @@ def publish_stage():
         urls = cardhost.ensure("pending/cards", pend["run_id"], urls, pend.get("patterns"))   # 게시 직전 주소 확인(없으면 재업로드)
     if os.getenv("THREADS_ACCESS_TOKEN"):
         from threads_post import post_thread
-        print("Threads:", post_thread(pend["date_str"], pend["intro"], pend["issues"], link, urls, pend["page_url"]))
+        try:
+            print("Threads:", post_thread(pend["date_str"], pend["intro"], pend["issues"], link, urls, pend["page_url"]))
+        except Exception as e:   # Threads가 실패해도 인스타그램·게시 기록은 진행하고, 마지막에 실패로 끝내 알린다
+            threads_err = e; print(f"::error::Threads 게시 실패: {e}")
     if os.getenv("IG_ACCESS_TOKEN") and os.getenv("IG_USER_ID"):
         try:
             import instagram_post
@@ -81,6 +84,7 @@ def publish_stage():
     open(flag, "w").write(now.isoformat())
     try: os.remove(os.path.join("history", f"pending_{day}_{key}.json"))
     except OSError: pass
+    if threads_err: sys.exit(1)
 
 def main():
     ap = argparse.ArgumentParser()
