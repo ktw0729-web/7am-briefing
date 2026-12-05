@@ -1,4 +1,4 @@
-# 나라장터 사전규격·낙찰·계약 (조달청 본청(지방청 제외) SI·SM·IT + 대형 SI·SM 30억 이상, 대전광역시 제외, 용역·공사) — 최근 7일, 조회 2026-12-05 11:06 KST
+# 나라장터 사전규격·낙찰·계약 (조달청 본청(지방청 제외) SI·SM·IT + 대형 SI·SM 30억 이상, 대전광역시 제외, 용역·공사) — 최근 7일, 조회 2026-12-06 05:00 KST
 
 ## 사전규격 (RFP 초안·규격서) — 용역 (31건)
 - [한국지역정보개발원] [SI] 차세대 지방행정공통시스템 구축 / 사전규격번호 R26BD00311805 / 153,379,819,860원 / 등록일시 2026-12-04 13:49:37 / 의견마감일시 2026-12-14 23:59:00 / https://www.g2b.go.kr/pn/pnz/pnza/UntyAtchFile/downloadFile.do?bfSpecRegNo=R26BD00311805&fileType=BFDTL&fileSeq=1
@@ -43,11 +43,8 @@
 ## 낙찰 결과 — 공사 (0건)
 - 해당 건 없음
 
-## 계약 체결 — 용역 (4건)
-- [한국석유공사] [SI] 생성형 AI 플랫폼 구축 및 AX 개발 사업 / 계약번호 R26TE20519651 / 12,961,300,000원 / 체결 2026-12-04 / 업체 주식회사 모비젠, 삼성에스디에스 주식회사, 아이씨티웨이 주식회사, 주식회사 아이웨이브 / http://www.g2b.go.kr / https://www.g2b.go.kr/link/FIUA027_01/single/?ctrtNo=R26TA02486616&ctrtChgOrd=00&prcmBsneSeCd=조070003&srchName=ctrtCrst&openUrl=Y
-- [한국조폐공사] [SM] 차세대 지급결제시스템 유지관리 용역 / 계약번호 R26TE20561556 / 10,711,180,500원 / 체결 2026-12-04 / 업체 주식회사 핑거 / http://www.g2b.go.kr / https://www.g2b.go.kr/link/FIUA027_01/single/?ctrtNo=20243207C37_5&ctrtChgOrd=04&prcmBsneSeCd=조070003&srchName=ctrtCrst&openUrl=Y
+## 계약 체결 — 용역 (1건)
 - [동의대학교] [SI] 동의대학교 2023년 통합경비시스템 용역 / 계약번호 R26TE20557673 / 3,684,648,000원 / 체결 2026-12-04 / 업체 케이티텔레캅주식회사 / http://www.g2b.go.kr / https://www.g2b.go.kr/link/FIUA027_01/single/?ctrtNo=20223201BFD_5&ctrtChgOrd=05&prcmBsneSeCd=조070003&srchName=ctrtCrst&openUrl=Y
-- [서울특별시 서울아리수본부] [SI] 2026~2028년 상수도 GIS DB 정확도 개선사업(강북)(장기계속,1차) / 계약번호 R26TE20564181 / 3,193,634,400원 / 체결 2026-12-04 / 업체 주식회사 올포랜드, (주)한국에스지티, 주식회사 지오스토리 / http://www.g2b.go.kr / https://www.g2b.go.kr/link/FIUA027_01/single/?ctrtNo=R26TA01796916&ctrtChgOrd=01&prcmBsneSeCd=조070003&srchName=ctrtCrst&openUrl=Y
 
 ## 계약 체결 — 공사 (0건)
 - 해당 건 없음
