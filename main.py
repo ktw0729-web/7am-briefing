@@ -282,7 +282,7 @@ def main():
     page_url = ""
     if not a.no_site:
         import sitepage
-        vurl = f"https://youtu.be/{video_id}" if (video_id and privacy == "public") else ""
+        vurl = f"https://youtu.be/{video_id}" if video_id else ""   # 비공개/예약 업로드여도 링크는 같다(공개 전환은 게시 단계). 예전엔 public일 때만 넣어 빠졌다
         page_url = sitepage.publish(out, f"{day}_{key}" + ("_test" if a.sample else ""), date_str, edition_name, data["intro"], issues,
                                     {s_[4]: s_[5] for s_ in slides if s_[0] == "issue"}, cards.COLORS, vurl,
                                     " · ".join(([f"사진 출처: {images.provider()}"] if used_photo else []) +
