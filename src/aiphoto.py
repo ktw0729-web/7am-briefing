@@ -6,11 +6,28 @@
   1) 글자가 생기기 쉬운 사물(간판·전광판·현수막·화면 등)을 장면 문장에서 걷어내고, 얕은 심도(배경 흐림) 구도로 그리게 하며
   2) 생성 후 비전 모델(Llama 4 Scout)로 글자가 보이는지 검사해, 보이면 더 강한 구도로 다시 그린다(최대 MAX_TRIES회).
   검사 자체가 실패하면(한도 초과 등) 그 이미지를 그대로 쓴다."""
-import os, io, re, base64, requests, concurrent.futures as cf
+import os, io, re, json, base64, requests, concurrent.futures as cf
+from datetime import datetime, timezone
 
 MODEL = "@cf/black-forest-labs/flux-1-schnell"
 VISION = "@cf/meta/llama-4-scout-17b-16e-instruct"   # 글자 검사용(작게 줄인 이미지 1장, 수십 Neurons)
-STEPS = 4   # 1024x1024 한 장 약 170 Neurons -> 하루 3판 x 10건이어도 무료 한도 안
+STEPS = 4   # FLUX schnell 요금: 512x512 타일마다 (4.8 + 9.6 x 스텝) 뉴런 -> 1024x1024(4타일) 4스텝 = 172.8
+# 하루(UTC 0시=한국 09시 초기화) 한도 10,000 뉴런을 굿모닝·정오·굿나잇 3판이 같이 쓴다. 요약 LLM은 Groq/Gemini로 옮겨 이미지 전용.
+# 3판 x 10장 첫 생성 = 30 x (172.8 + 글자검사 약 40) ≈ 6,400. 글자 검사에 걸려 다시 그리는 것은 오늘 추정 사용량이 RETRY_BELOW 미만일 때만(나머지 판 몫을 남긴다).
+COST_GEN = 4 * (4.8 + 9.6 * STEPS); COST_CHECK = 40; RETRY_BELOW = 5000
+LEDGER = os.path.join("history", "cf_neurons_{day}.json")   # 오늘(UTC) 이 저장소 실행들이 쓴 추정 뉴런(수동 시험은 포함, 다른 곳 사용분은 모름)
+
+def _day(): return datetime.now(timezone.utc).strftime("%Y-%m-%d")
+
+def used_today() -> float:
+    try: return float(json.load(open(LEDGER.format(day=_day())))["neurons"])
+    except Exception: return 0.0
+
+def _add(n: float):
+    try:
+        os.makedirs("history", exist_ok=True); p = LEDGER.format(day=_day())
+        json.dump({"neurons": round(used_today() + n, 1)}, open(p, "w"))
+    except Exception: pass
 MAX_TRIES = 2   # 글자가 보이면 한 번 더 그린다(첫 생성 포함 2회. 3회면 하루 3판에서 무료 한도를 넘길 수 있음)
 # FLUX는 'no text' 같은 부정문을 잘 안 따르므로(오히려 글자를 떠올림) 글자 없는 구도를 긍정문으로 지시한다.
 STYLE = ("Photorealistic editorial news photograph, natural light, documentary style, realistic colors. "
@@ -73,7 +90,7 @@ def _run(model: str, payload: dict, timeout=120) -> dict:
     return j.get("result") or {}
 
 def _one(prompt: str, dest: str) -> str:
-    res = _run(MODEL, {"prompt": prompt[:2000], "steps": STEPS})
+    res = _run(MODEL, {"prompt": prompt[:2000], "steps": STEPS}); _add(COST_GEN)
     if not res.get("image"):
         raise RuntimeError("이미지 없음")
     with open(dest, "wb") as f:
@@ -100,6 +117,7 @@ def has_text(path: str):
          "screens, banners or papers? Ignore tiny markings on small parts and shapes too blurred to look like characters. "
          "Answer with exactly one word: YES or NO.")
     try:
+        _add(COST_CHECK)
         res = _run(VISION, {"messages": [{"role": "user", "content": [
             {"type": "text", "text": q},
             {"type": "image_url", "image_url": {"url": "data:image/jpeg;base64," + _small_b64(path)}}]}],
@@ -115,9 +133,10 @@ def has_text(path: str):
         print("글자 검사 실패(그대로 사용):", e)
         return None
 
-def _make(i: int, scene: str, outdir: str) -> str:
+def _make(i: int, scene: str, outdir: str, event: str = "") -> str:
     dest = os.path.join(outdir, f"ai{i:02d}.jpg")
     base = _clean(scene)
+    if event and event.lower() not in base.lower(): base = f"{event}: {base}"   # 사건 유형을 맨 앞에 둬 장면이 기사 핵심에서 벗어나지 않게
     for t in range(1, MAX_TRIES + 1):
         prompt = f"{base}. {STYLE}" if t == 1 else f"{STRONG}{_no_korea(base)}. {STYLE}"
         _one(prompt, dest)
@@ -125,6 +144,8 @@ def _make(i: int, scene: str, outdir: str) -> str:
         print(f"AI 이미지 {i}: {t}번째 생성, 글자 검사={txt}")
         if txt is not True:
             return dest
+        if used_today() >= RETRY_BELOW:
+            print(f"AI 이미지 {i}: 오늘 추정 사용 {used_today():.0f} 뉴런 -> 다시 그리지 않고 이 이미지 사용(다음 판 몫 보호)"); return dest
     print(f"AI 이미지 {i}: {MAX_TRIES}회 모두 글자 감지 -> 마지막(클로즈업) 이미지 사용")
     return dest
 
@@ -134,7 +155,7 @@ def make_all(issues: list, outdir: str, skip=()) -> dict:
     def job(i, x):
         scene = (x.get("scene") or "").strip() or FALLBACK.get(x.get("category"), FALLBACK["사회"])
         try:
-            return i, _make(i, scene, outdir)
+            return i, _make(i, scene, outdir, str(x.get("event_en") or "").strip())
         except Exception as e:
             print(f"AI 이미지 {i} 실패(기존 방식으로 대체):", e)
             return i, None
@@ -146,7 +167,7 @@ def make_all(issues: list, outdir: str, skip=()) -> dict:
                     res[i] = [p]
     except Exception as e:
         print("AI 이미지 생성 중단:", e)
-    print(f"AI 이미지 {len(res)}/{len(targets)}개 생성")
+    print(f"AI 이미지 {len(res)}/{len(targets)}개 생성 · 오늘(UTC) 추정 누계 {used_today():.0f}/10000 뉴런")
     return res
 
 def is_ai(path) -> bool:

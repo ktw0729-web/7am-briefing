@@ -25,7 +25,8 @@ PROMPT = """아래는 지금 시점의 분야별 뉴스 헤드라인(언론사 �
   refs(이 이슈의 근거가 된 헤드라인 앞 괄호 안 번호 목록. 같은 사건을 다룬 헤드라인만(제목의 수치·사건이 다른 기사는 절대 섞지 말 것) 중요한 것부터 최대 6개, 예: [3, 17, 42]),
   photo_fit("high" 또는 "low". 일반 스톡 사진이 이슈 내용과 직접 맞을 때만 "high": 주식시장·증시, 특정 지역·건물·시설 풍경, 날씨·재난 현장 풍경, 에너지·교통·반도체 같은 산업·기술 장면. 정치·외교·통상 갈등·정부 발표·재판·사건사고·기업 실적·인물·제재 관련이면 "low". 애매하면 반드시 "low". 서울 전경 같은 엉뚱한 사진을 붙이는 것보다 사진을 생략하는 것이 낫다),
   image_keywords(photo_fit이 high일 때만 쓰는 사진 검색어. 이슈 내용과 직접 맞는 사진 검색어 영어 2~3개. 장소·주제를 구체적으로 쓰고 한국 이슈는 "South Korea"/"Seoul"/"Sejong" 등을 붙일 것. 예: 세종 청사 이전이면 ["Sejong city government complex Korea", "Korean government office building"], 증시면 ["stock market chart", "Seoul skyline"]. "government", "parliament", "flag" 같은 포괄 단어만 단독으로 쓰지 말 것(외국 국회·국기 사진이 나옴). 실존 인물·브랜드·로고·국기 금지),
-  scene(모든 이슈에 작성. AI 이미지 생성용으로, 이 이슈를 상징하는 '사실적인 보도사진 같은 장면'을 영어 1~2문장으로 묘사. 일반적인 장소·사물·상황 위주로 쓰고 사람은 익명(뒷모습·원경)으로만. 한국 국내 이슈는 장면이 대한민국임이 드러나도록 반드시 "in South Korea"를 넣고 등장하는 사람은 "Korean"으로 명시하며 한국의 실제 환경으로 묘사할 것. 단, AI가 한글을 못 그려 깨진 글자가 생기므로 간판·안내판·전광판·현수막·피켓·화면·신문·서류처럼 글자가 들어가기 쉬운 사물이 화면에 나오지 않는 구도로 쓸 것(핵심 사물 클로즈업, 사람 뒷모습, 배경이 흐린 얕은 심도). 역·거리 장면이면 승강장 바닥·열차 옆면·사람들 뒷모습처럼 글자 없는 부분을 중심으로. 해외 이슈는 헤드라인에 나온 해당 지역의 장면으로 묘사할 것. 실존 인물, 특정 기관·기업의 실제 건물, 로고, 간판, 글자, 숫자, 국기는 넣지 말 것. 예: 기준금리 인상이면 "A calculator and a stack of coins on a bank counseling desk, close-up, soft office light", 폭설이면 "Snow-covered city street at dawn with cars driving slowly and pedestrians holding umbrellas")
+  event_en(모든 이슈에 작성. AI 이미지용으로 이 이슈의 사건 유형을 영어 2~4단어로. 예: hailstorm damage, container port exports, tenant deposit dispute, tunnel truck fire),
+  scene(모든 이슈에 작성. 제목의 사건 유형(우박·침수·수출·화재·재판·관세 등)이 그림에서 바로 알아볼 수 있어야 하며 서버실·창고·사무실 같은 일반 배경만으로 끝내지 말 것. AI 이미지 생성용으로, 이 이슈를 상징하는 '사실적인 보도사진 같은 장면'을 영어 1~2문장으로 묘사. 일반적인 장소·사물·상황 위주로 쓰고 사람은 익명(뒷모습·원경)으로만. 한국 국내 이슈는 장면이 대한민국임이 드러나도록 반드시 "in South Korea"를 넣고 등장하는 사람은 "Korean"으로 명시하며 한국의 실제 환경으로 묘사할 것. 단, AI가 한글을 못 그려 깨진 글자가 생기므로 간판·안내판·전광판·현수막·피켓·화면·신문·서류처럼 글자가 들어가기 쉬운 사물이 화면에 나오지 않는 구도로 쓸 것(핵심 사물 클로즈업, 사람 뒷모습, 배경이 흐린 얕은 심도). 역·거리 장면이면 승강장 바닥·열차 옆면·사람들 뒷모습처럼 글자 없는 부분을 중심으로. 해외 이슈는 헤드라인에 나온 해당 지역의 장면으로 묘사할 것. 실존 인물, 특정 기관·기업의 실제 건물, 로고, 간판, 글자, 숫자, 국기는 넣지 말 것. 예: 기준금리 인상이면 "A calculator and a stack of coins on a bank counseling desk, close-up, soft office light", 폭설이면 "Snow-covered city street at dawn with cars driving slowly and pedestrians holding umbrellas")
 - intro·outro·narration은 모두 존댓말('~습니다/~입니다/~해요')로만 쓸 것.
 - 추가로 intro(오프닝 멘트 1~2문장(“안녕하세요, {edition_name}입니다”로 시작))와 outro(마무리 1문장) 작성.
 - 오직 JSON만 출력: {{"intro": "", "outro": "", "issues": [ ... ]}}
@@ -59,6 +60,9 @@ def summarize(news: dict, n: int = 10, edition: str = "아침", edition_name: st
     merged = dict(results[0]); merged["issues"] = [x for grp in zip(*[r["issues"] for r in results]) for x in grp] + \
         [x for r in results for x in r["issues"][min(len(q["issues"]) for q in results):]]   # 번갈아 섞고, 남는 것은 뒤에 붙인다
     print(f"요약 합치기: {[len(r['issues']) for r in results]} -> {len(merged['issues'])}개")
+    cnt = re.compile(r"(?:\d+|한|두|세|네|다섯|여섯|일곱|여덟|아홉|열)\s*(?:가지|개)")   # 첫 요약이 쓴 '이슈 다섯 가지' 같은 개수를 실제 개수로 맞춘다
+    for key in ("intro", "outro"):
+        if isinstance(merged.get(key), str): merged[key] = cnt.sub(f"{len(merged['issues'])}가지", merged[key])
     return merged
 
 def _models(key: str) -> list:
