@@ -154,7 +154,7 @@ def _to_polite(w):
     return base + c + "습니다"                                       # 했다·있다·좋다·없다→…습니다
 
 _POLITE_END = ("니다", "요", "까", "죠", "네요", "세요", "시오")
-_SENT = re.compile(r"[^.!?\n]+[.!?]?")
+_SENT = re.compile(r"[^\n]+?(?:[.!?]+(?=\s|$)|$)")   # 숫자 속 마침표(6.5%)에서는 문장을 끊지 않는다
 _QUOTE = re.compile(r"[\"“‘'][^\"”’']*[\"”’']")
 
 def polite_fix(text):
@@ -166,12 +166,12 @@ def polite_fix(text):
     def one(m):
         nonlocal bad
         sent = m.group(0); core = sent.rstrip(".!? ")
-        if not core or core.endswith(_POLITE_END) or "\x00" in core[-3:]: return sent
+        if not core or core.endswith(_POLITE_END) or "\x00" in core[-3:] or not re.search("[가-힣]$", core): return sent
         w = core.split()[-1] if core.split() else core
         if w.endswith("다"):
             f = _to_polite(w)
             if f: return sent[: len(core) - len(w)] + f + sent[len(core):]
-        bad += 1; return sent
+        bad += 1; print("  존댓말 아님(자동 수정 불가):", core[-40:]); return sent
     out = _SENT.sub(one, masked)
     return re.sub(r"\x00(\d+)\x00", lambda m: quotes[int(m.group(1))], out), bad
 
