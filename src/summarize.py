@@ -47,9 +47,9 @@ def summarize(news: dict, n: int = 10, edition: str = "아침", edition_name: st
     if k == 1:
         return _summarize_one(news, n, edition, edition_name, covered)
     groups = [[] for _ in range(k)]; sizes = [0] * k          # 헤드라인 수가 비슷하도록 분야를 나눈다
-    for cat, items in sorted(news.items(), key=lambda kv: -len(kv[1])):
+    for cat, items in sorted(((c, v) for c, v in news.items() if v), key=lambda kv: -len(kv[1])):   # 빈 분야는 요약에 넣지 않는다
         j = sizes.index(min(sizes)); groups[j].append(cat); sizes[j] += len(items)
-    wk = datetime.now(ZoneInfo("Asia/Seoul")).weekday() >= 5
+    groups, sizes = [g for g in groups if g], [z for g, z in zip(groups, sizes) if g]; k = len(groups)
     results, cov = [], list(covered)
     for j, cats in enumerate(groups):
         nj = n // k + (1 if j < n % k else 0)

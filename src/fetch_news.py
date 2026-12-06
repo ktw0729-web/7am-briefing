@@ -2,6 +2,7 @@
 import re, calendar
 from datetime import datetime
 from zoneinfo import ZoneInfo
+import time, requests
 import feedparser
 
 BASE = "https://news.google.com/rss"
@@ -26,11 +27,24 @@ def _pub(e):
     t = getattr(e, "published_parsed", None)
     return datetime.fromtimestamp(calendar.timegm(t), ZoneInfo("Asia/Seoul")).strftime("%Y-%m-%d") if t else ""
 
+def _feed(cat, url):
+    """feedparser.parse는 HTTP 오류(429 등)에도 빈 결과를 조용히 돌려준다(12/7 굿모닝: 5개 분야 중 3개가 비었음). 상태를 확인하고 재시도한다."""
+    for k in range(4):
+        try:
+            r = requests.get(url, headers={"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36"}, timeout=30)
+            f = feedparser.parse(r.content) if r.status_code == 200 else None
+            if f and f.entries: return f
+            print(f"뉴스 수집 {cat}: HTTP {r.status_code}, 항목 {len(f.entries) if f else 0}개 -> 재시도 {k + 1}/4")
+        except requests.RequestException as e:
+            print(f"뉴스 수집 {cat}: 오류 {str(e)[:80]} -> 재시도 {k + 1}/4")
+        time.sleep(4 * (k + 1))
+    return feedparser.FeedParserDict(entries=[])
+
 def fetch(per_category: int = 30, now=None) -> dict[str, list[dict]]:
     now = now or datetime.now(ZoneInfo("Asia/Seoul"))
     out = {}
     for cat, url in FEEDS.items():
-        feed = feedparser.parse(url)
+        feed = _feed(cat, url); time.sleep(1)
         items = [
             {"title": e.title, "source": getattr(e, "source", {}).get("title", ""), "link": e.link, "pub": _pub(e)}
             for e in feed.entries
@@ -40,4 +54,7 @@ def fetch(per_category: int = 30, now=None) -> dict[str, list[dict]]:
         if is_weekend(now):
             items = [it for it in items if not STOCK.search(it["title"])]
         out[cat] = items[:per_category]
+    print("뉴스 수집:", {c: len(v) for c, v in out.items()})
+    if sum(1 for v in out.values() if v) < 3:
+        raise RuntimeError("뉴스 수집 실패: 헤드라인이 있는 분야가 3개 미만 " + str({c: len(v) for c, v in out.items()}))
     return out
