@@ -216,8 +216,8 @@ def fix_titles(t):
     return _TRUMP2.sub("트럼프 대통령", _TRUMP1.sub(r"\1 \2", t)) if isinstance(t, str) else t
 
 def opening(intro, now, edition_name):
-    """영상 나레이션 오프닝: 첫 문장을 코드에서 고정 문구('안녕하세요, M월 D일 ○○ 브리핑입니다.')로 쓰고, AI 인사 첫 문장은 걸러 나머지만 잇는다."""
-    first = f"안녕하세요, {now.month}월 {now.day}일 {edition_name}입니다."
+    """영상 나레이션 오프닝: 첫 문장을 코드에서 고정 문구('안녕하세요, ○○ 브리핑입니다.')로 쓰고, AI 인사 첫 문장은 걸러 나머지만 잇는다."""
+    first = f"안녕하세요, {edition_name}입니다."   # 날짜는 바로 뒤 문장(intro)에 이미 나온다
     rest = " ".join(str(intro or "").split())
     m = re.match(r"\s*안녕하세요[^.!?]*[.!?]?\s*", rest)
     if m: rest = rest[m.end():]

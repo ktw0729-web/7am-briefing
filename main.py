@@ -181,11 +181,14 @@ def main():
     # (스톡 사진은 검색어만으로 고르다 보니 '한파' 기사에 유럽 거리 사진처럼 엉뚱하게 걸리는 경우가 많아 AI 이미지를 우선한다)
     aiph = aiphoto.make_all(issues, out, skip=set(ills)) if aiphoto.enabled() and not a.no_aiphoto else {}
     stock = {}
+    used_urls = set()
     for i, x in enumerate(issues, 1):
-        if not ills.get(i) and not aiph.get(i) and x.get("photo_fit") == "high":
-            got = images.fetch(x.get("image_keywords", []), f"{out}/photo{i:02d}")
+        if not ills.get(i) and not aiph.get(i):   # AI 이미지가 없으면 무료 사진을 반드시 찾는다(단색 배경 금지)
+            got = images.fallback(x, f"{out}/photo{i:02d}", used_urls)
             if got:
                 stock[i] = got
+            else:
+                print(f"경고: 이슈 {i} 이미지를 못 구해 분야 색상 배경 사용")
     if a.aiphoto_only:
         cardnews.build(f"{out}/cardnews", date_str, issues, {i: ([ills[i]] if ills.get(i) else aiph.get(i) or stock.get(i) or [])
                                                              for i in range(1, total + 1)}, images.provider() if stock else "")
