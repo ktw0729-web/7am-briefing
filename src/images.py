@@ -18,6 +18,19 @@ def _bad(tags: str, kw: str) -> bool:
     k = set(kw.lower().split())
     return any(b in words and b not in k for b in _BAD_TAGS if " " not in b)
 
+# 검색어에서 '내용'이 아닌 장소·수식 단어(이것만 겹쳐서 걸린 사진은 엉뚱한 사진이다)
+_GENERIC = {"south", "korea", "korean", "seoul", "sejong", "busan", "city", "street", "the", "of", "in", "a", "an", "and", "with", "at", "on", "for", "night", "day", "view", "scene", "modern", "new"}
+
+def _stem(w: str) -> str:
+    return w[:-1] if w.endswith("s") and len(w) > 3 else w
+
+def _relevant(tags: str, kw: str) -> bool:
+    """사진 태그에 검색어의 핵심 단어(장소·수식어 제외)가 하나라도 있어야 쓴다. 핵심 단어가 없는 검색어는 통과."""
+    core = {_stem(w) for w in kw.lower().split() if w not in _GENERIC}
+    if not core: return True
+    tg = {_stem(w.strip()) for w in tags.lower().replace(",", " ").split()}
+    return any(c in tg or any(t.startswith(c) or c.startswith(t) for t in tg if len(t) > 3 and len(c) > 3) for c in core)
+
 def _search(kw: str) -> list[str]:
     if os.getenv("PIXABAY_API_KEY"):
         r = requests.get("https://pixabay.com/api/", params={
@@ -25,12 +38,12 @@ def _search(kw: str) -> list[str]:
             "orientation": "horizontal", "safesearch": "true", "per_page": 20}, timeout=20)
         r.raise_for_status()
         # 기본 정렬(관련도순) 사용 + 국기 등 엉뚱한 태그 제외
-        hits = [h for h in r.json().get("hits", []) if not _bad(h.get("tags", ""), kw)]
+        hits = [h for h in r.json().get("hits", []) if not _bad(h.get("tags", ""), kw) and _relevant(h.get("tags", ""), kw)]
         return [h["largeImageURL"] for h in hits[:2]]
     r = requests.get("https://api.pexels.com/v1/search", headers={"Authorization": os.environ["PEXELS_API_KEY"]},
                      params={"query": kw, "per_page": 2, "orientation": "landscape"}, timeout=20)
     r.raise_for_status()
-    return [p["src"]["large"] for p in r.json().get("photos", [])]
+    return [p["src"]["large"] for p in r.json().get("photos", []) if _relevant(p.get("alt", "") or "", kw)]
 
 def fetch(keywords: list[str], dest_prefix: str, n: int = 3) -> list[str]:
     if not provider() or not keywords:
