@@ -34,6 +34,33 @@ PROMPT = """아래는 지금 시점의 분야별 뉴스 헤드라인(언론사 �
 {headlines}
 """
 
+def summarize(news: dict, n: int = 10, edition: str = "아침", edition_name: str = "브리핑", covered=()) -> dict:
+    """Groq 무료 분당 토큰 한도(8,000)에 한 번에 안 들어가면 분야를 나눠 여러 번 요청해 합친다(요청 사이는 llm이 한도만큼 기다림)."""
+    import llm
+    provs = llm._providers(); k = 1
+    if provs and provs[0][0] == "groq":
+        base = len(build_prompt({}, n, edition, edition_name, covered)[0]); total = len(build_prompt(news, n, edition, edition_name, covered)[0])
+        for k in (1, 2, 3, 4):
+            est = (base + (total - base) / k) / llm.CHARS_PER_TOKEN; out = (n / k + 1) * 650
+            if est + out + 300 <= llm.GROQ_TPM["openai/gpt-oss-120b"]: break
+    if k == 1:
+        return _summarize_one(news, n, edition, edition_name, covered)
+    groups = [[] for _ in range(k)]; sizes = [0] * k          # 헤드라인 수가 비슷하도록 분야를 나눈다
+    for cat, items in sorted(news.items(), key=lambda kv: -len(kv[1])):
+        j = sizes.index(min(sizes)); groups[j].append(cat); sizes[j] += len(items)
+    wk = datetime.now(ZoneInfo("Asia/Seoul")).weekday() >= 5
+    results, cov = [], list(covered)
+    for j, cats in enumerate(groups):
+        nj = n // k + (1 if j < n % k else 0)
+        part = {c: news[c] for c in news if c in cats}
+        print(f"요약 {j + 1}/{k}: 분야 {cats} 헤드라인 {sizes[j]}개 -> 이슈 {nj}개")
+        d = _summarize_one(part, nj, edition, edition_name, cov, max_tokens=1200 + 700 * (nj + 1), min_out=450 * (nj + 1) + 600, extra=1)
+        cov += [x["title"] for x in d["issues"]]; results.append(d)
+    merged = dict(results[0]); merged["issues"] = [x for grp in zip(*[r["issues"] for r in results]) for x in grp] + \
+        [x for r in results for x in r["issues"][min(len(q["issues"]) for q in results):]]   # 번갈아 섞고, 남는 것은 뒤에 붙인다
+    print(f"요약 합치기: {[len(r['issues']) for r in results]} -> {len(merged['issues'])}개")
+    return merged
+
 def _models(key: str) -> list:
     """사용 가능한 flash 모델 목록(안정판 우선, 최신 우선). GEMINI_MODEL을 직접 지정하면 맨 앞에 둔다."""
     import re
@@ -112,9 +139,9 @@ def build_prompt(news: dict, n: int = 10, edition: str = "아침", edition_name:
     prompt = PROMPT.format(weekend_rule=wk, today_kr=today_kr, n=n, edition=edition, edition_name=edition_name, covered=("; ".join(covered) or "없음"), headlines="\n".join(lines))
     return prompt, flat, now
 
-def summarize(news: dict, n: int = 10, edition: str = "아침", edition_name: str = "브리핑", covered=()) -> dict:
+def _summarize_one(news: dict, n: int, edition: str, edition_name: str, covered=(), max_tokens=16000, min_out=9000, extra=None) -> dict:
     wk = datetime.now(ZoneInfo("Asia/Seoul")).weekday() >= 5
-    prompt, flat, now = build_prompt(news, n + 3 if wk else n, edition, edition_name, covered)   # 주말엔 제외분을 채우려 여유분을 더 받는다
+    prompt, flat, now = build_prompt(news, n + (extra if extra is not None else 3) if wk else n, edition, edition_name, covered)   # 주말엔 제외분을 채우려 여유분을 더 받는다
     import llm
     def ok(text):
         d = llm.json_obj(text); iss = d.get("issues") or []
@@ -137,7 +164,7 @@ def summarize(news: dict, n: int = 10, edition: str = "아침", edition_name: st
         if len(good) < max(1, int(n * 0.8)) or not str(d.get("intro", "")).strip(): return None   # 빈·부족한 결과는 게시하지 않고 다음 모델로
         return d
     if llm.available():
-        data, tag = llm.generate(prompt, ok, label="브리핑", max_tokens=16000, log_chars=1500, min_out=9000)
+        data, tag = llm.generate(prompt, ok, label="브리핑", max_tokens=max_tokens, log_chars=1500, min_out=min_out)
     else:   # 무료 경로(Cloudflare·Groq·Gemini) 키가 전혀 없을 때만 기존 방식
         text = _claude(prompt).strip(); data = json.loads(text[text.find("{"): text.rfind("}") + 1])
     for x in data.get("issues", []):   # 웹페이지 '자세한 기사'용 원문 링크(article.py)

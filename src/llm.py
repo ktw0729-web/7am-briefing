@@ -1,12 +1,13 @@
 """요약용 LLM 공통 호출. 무료 경로만 사용한다.
-순서(기본): Cloudflare Workers AI(gpt-oss-120b -> llama-3.3-70b) -> Groq(GROQ_API_KEY 있을 때만) -> Gemini(예비).
-- LLM_ORDER 환경변수로 순서를 바꿀 수 있다(예: "groq,cf,gemini").
+순서(기본): Groq(gpt-oss-120b) -> Gemini -> Groq(gpt-oss-20b, 최후 예비). Cloudflare Workers AI 뉴런은 이미지 생성 전용이라 기본에서 뺐다.
+- LLM_ORDER 환경변수로 순서를 바꿀 수 있다(토큰: groq, gemini, groq20, cf. cf는 명시했을 때만 쓴다).
 - 응답을 parse(text)로 검사해 쓸 수 없는 결과(형식 오류·빈 결과)면 다음 모델로 넘어간다. 전부 실패하면 RuntimeError.
 - 사용 모델과 AI 원문 응답(앞부분), 토큰·뉴런 사용량을 로그에 남긴다."""
 import json, os, re, time, requests
 
 CF_MODELS = [("@cf/openai/gpt-oss-120b", (31.818, 68.182)), ("@cf/meta/llama-3.3-70b-instruct-fp8-fast", (26.668, 204.805))]   # (입력, 출력) 뉴런/1천 토큰
-GROQ_MODELS = ["openai/gpt-oss-120b", "openai/gpt-oss-20b"]   # llama-3.3-70b-versatile은 이 계정 모델 목록에 없음(404)
+GROQ_MODELS = ["openai/gpt-oss-120b"]   # llama-3.3-70b-versatile은 이 계정 모델 목록에 없음(404)
+GROQ_SMALL = "openai/gpt-oss-20b"   # 품질이 낮아(요약 이유가 동어반복·수치와 모순) 마지막 예비로만
 GROQ_TPM = {"openai/gpt-oss-120b": 8000, "openai/gpt-oss-20b": 8000}   # 무료 티어 분당 토큰(요청한 입력+max_tokens가 여기에 잡힘)
 CHARS_PER_TOKEN = float(os.getenv("LLM_CHARS_PER_TOKEN", "1.3"))   # 실측 한글 프롬프트 약 1.4자/토큰 -> 약간 보수적으로              # 한글 프롬프트 토큰 추정(보수적)
 NEURONS = 0.0   # 이 실행에서 쓴 Workers AI 뉴런 추정치(무료 한도: 하루 10,000, 이미지 생성과 공유)
@@ -55,24 +56,44 @@ def _chat(url, key, model, prompt, max_tokens, timeout):
         raise RuntimeError(f"빈 응답(finish={((j.get('choices') or [{}])[0]).get('finish_reason')}, 사용량 {j.get('usage')})")
     return text, j.get("usage") or {}
 
+_USED = []   # (시각, 토큰): 최근 60초 Groq 사용량(분당 한도 대기용)
+
+def _wait_window(tpm, need):
+    """최근 60초 사용량 + 이번 요청(need)이 분당 한도를 넘으면 오래된 사용분이 빠질 때까지 기다린다."""
+    while True:
+        now = time.time(); _USED[:] = [(t, k) for t, k in _USED if now - t < 60]
+        if sum(k for _, k in _USED) + need <= tpm or not _USED: return
+        w = min(max(60 - (now - _USED[0][0]) + 1, 1), 65)
+        print(f"Groq 분당 토큰 한도 대기 {w:.0f}초 (최근 1분 {sum(k for _, k in _USED)}토큰 + 이번 {need})"); time.sleep(w)
+
 def _groq(model, prompt, max_tokens):
-    """Groq 무료 분당 토큰 한도에 맞춰 max_tokens를 줄이고, 입력이 너무 커서 응답 공간이 없으면 건너뛴다(다음 공급자로)."""
+    """Groq 무료 분당 토큰 한도에 맞춘다: 응답 공간이 없으면 건너뛰고(다음 공급자로), 최근 1분 사용량이 많으면 기다리며, 429면 안내된 시간만큼 기다려 재시도."""
     tpm = GROQ_TPM.get(model, 8000); est = int(len(prompt) / CHARS_PER_TOKEN)
     room = tpm - est - 300
     need = int(os.getenv("LLM_MIN_OUT", "1500"))
     if room < need:
         raise RuntimeError(f"입력 약 {est}토큰 + 응답 공간 {need}토큰이 분당 한도 {tpm}를 넘어 건너뜀")
-    return _chat("https://api.groq.com/openai/v1/chat/completions", os.environ["GROQ_API_KEY"], model, prompt, min(max_tokens, room), 120)
+    mt = min(max_tokens, room)
+    for k in range(3):
+        _wait_window(tpm, est + mt)
+        try:
+            text, usage = _chat("https://api.groq.com/openai/v1/chat/completions", os.environ["GROQ_API_KEY"], model, prompt, mt, 120)
+            _USED.append((time.time(), usage.get("total_tokens") or (est + mt))); return text, usage
+        except RuntimeError as e:
+            if "429" not in str(e) or k == 2: raise
+            m = re.search(r"try again in ([\d.]+)(ms|s|m)\b", str(e)); w = 20.0
+            if m: w = float(m.group(1)) * {"ms": 0.001, "s": 1, "m": 60}[m.group(2)]
+            print(f"Groq 429 -> {w + 2:.0f}초 후 재시도"); time.sleep(min(w + 2, 70)); _USED.append((time.time(), tpm))
 
 def _providers():
-    order = [x.strip() for x in (os.getenv("LLM_ORDER") or "cf,groq,gemini").split(",") if x.strip()]
+    order = [x.strip() for x in (os.getenv("LLM_ORDER") or "groq,gemini,groq20").split(",") if x.strip()]
     out = []
     for o in order:
         if o == "cf" and os.getenv("CF_ACCOUNT_ID") and os.getenv("CF_API_TOKEN"):
             u = f"https://api.cloudflare.com/client/v4/accounts/{os.environ['CF_ACCOUNT_ID']}/ai/v1/chat/completions"
             out += [("cf", m, lambda p, mt, m=m, u=u: _chat(u, os.environ["CF_API_TOKEN"], m, p, mt, 240)) for m, _ in CF_MODELS]
-        elif o == "groq" and os.getenv("GROQ_API_KEY"):
-            out += [("groq", m, lambda p, mt, m=m: _groq(m, p, mt)) for m in GROQ_MODELS]
+        elif o in ("groq", "groq20") and os.getenv("GROQ_API_KEY"):
+            out += [("groq", m, lambda p, mt, m=m: _groq(m, p, mt)) for m in (GROQ_MODELS if o == "groq" else [GROQ_SMALL])]
         elif o == "gemini" and os.getenv("GEMINI_API_KEY"):
             def g(p, mt):
                 from summarize import _gemini_once
