@@ -126,7 +126,10 @@ def summarize(news: dict, n: int = 10, edition: str = "아침", edition_name: st
         bad = 0   # 존댓말 검사: 고칠 수 있는 평어는 고치고, 못 고친 문장이 남으면 다음 모델로 재생성
         for k in ("intro", "outro"):
             if k in d: d[k], b = polite_fix(d[k]); bad += b
+        for k in ("intro", "outro"):
+            if k in d: d[k] = fix_titles(d[k])
         for x in iss:
+            for k in ("title", "summary", "narration"): x[k] = fix_titles(x.get(k, ""))
             x["narration"], b = polite_fix(x.get("narration", "")); bad += b
         if bad: print(f"존댓말이 아닌 문장 {bad}개를 고치지 못함 -> 다음 모델로"); return None
         good = [x for x in iss if str(x.get("title", "")).strip() and str(x.get("summary", "")).strip() and str(x.get("narration", "")).strip()]
@@ -174,6 +177,12 @@ def polite_fix(text):
         bad += 1; print("  존댓말 아님(자동 수정 불가):", core[-40:]); return sent
     out = _SENT.sub(one, masked)
     return re.sub(r"\x00(\d+)\x00", lambda m: quotes[int(m.group(1))], out), bad
+
+_TRUMP1 = re.compile(r"전\s*((?:미국\s*)?대통령)\s*((?:도널드\s*)?트럼프)")
+_TRUMP2 = re.compile(r"트럼프\s*전\s*대통령")
+def fix_titles(t):
+    """AI가 현직인 트럼프에게 '전' 직함을 붙이는 반복 오류를 고친다(예: 전 미국 대통령 도널드 트럼프)."""
+    return _TRUMP2.sub("트럼프 대통령", _TRUMP1.sub(r"\1 \2", t)) if isinstance(t, str) else t
 
 def opening(intro, now, edition_name):
     """영상 나레이션 오프닝: 첫 문장을 코드에서 고정 문구('안녕하세요, M월 D일 ○○ 브리핑입니다.')로 쓰고, AI 인사 첫 문장은 걸러 나머지만 잇는다."""
