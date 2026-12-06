@@ -17,3 +17,7 @@ print("주말 규칙 문구 포함:", "주말(장이 열리지 않는 날)" in p
 d = summarize.summarize(wk, edition="아침", edition_name="굿모닝 브리핑", covered=())
 for x in d["issues"]: print("ISSUE", x["category"], x["title"], "| 주식성" if fetch_news.STOCK.search(x["title"] + x["summary"]) else "")
 print("RESULT 이슈", len(d["issues"]), "개, 주식성", sum(1 for x in d["issues"] if fetch_news.STOCK.search(x["title"] + x["summary"])), "개")
+
+bad = sum(summarize.polite_fix(x["narration"])[1] for x in d["issues"]) + summarize.polite_fix(d["intro"])[1] + summarize.polite_fix(d["outro"])[1]
+print("RESULT 존댓말 아닌 문장:", bad, "개 | intro:", d["intro"][:80])
+for x in d["issues"][:3]: print("NARR", x["title"], "::", x["narration"].replace("\n\n", " / ")[:260])

@@ -20,12 +20,13 @@ PROMPT = """아래는 지금 시점의 분야별 뉴스 헤드라인(언론사 �
 - 헤드라인에 명시되지 않은 인물 이름·직함·기관명·발표 주체는 절대 쓰지 말 것. 헤드라인에 '정부'라고만 되어 있으면 '정부'로만 쓰고 총리·장관·대통령 등을 덧붙이지 말 것. 추정·추측·일반 상식·기억에 의존한 내용은 쓰지 말고, 헤드라인에서 확인되는 사실만 쓸 것.
 - 기사 문장을 그대로 베끼지 말고 직접 재작성할 것.
 - 각 이슈: category(경제/산업/국제/기술/사회), title(20자 내외), subtitle(핵심 쟁점 한 줄, 40자 내외),
-  summary(스레드용 2~3문장, 200자 이내), narration(음성용 구어체. 2~3개 단락으로 나누고 단락 사이는 빈 줄(\\n\\n)로 구분. 단락마다 하나의 포인트: 무슨 일/왜 중요한가/앞으로 볼 점. 전체 4~6문장),
+  summary(스레드용 2~3문장, 200자 이내), narration(음성용 구어체이며 반드시 존댓말: 모든 문장을 '~습니다/~입니다/~해요' 체로 끝낼 것. 반말, '~다.' 같은 평어체, '~함/~임' 같은 개조식 종결은 쓰지 말 것. 2~3개 단락으로 나누고 단락 사이는 빈 줄(\\n\\n)로 구분. 단락마다 하나의 포인트: 무슨 일/왜 중요한가/앞으로 볼 점. 전체 4~6문장),
   sources(참고한 언론사 이름 목록),
   refs(이 이슈의 근거가 된 헤드라인 앞 괄호 안 번호 목록. 같은 사건을 다룬 헤드라인을 중요한 것부터 최대 6개, 예: [3, 17, 42]),
   photo_fit("high" 또는 "low". 일반 스톡 사진이 이슈 내용과 직접 맞을 때만 "high": 주식시장·증시, 특정 지역·건물·시설 풍경, 날씨·재난 현장 풍경, 에너지·교통·반도체 같은 산업·기술 장면. 정치·외교·통상 갈등·정부 발표·재판·사건사고·기업 실적·인물·제재 관련이면 "low". 애매하면 반드시 "low". 서울 전경 같은 엉뚱한 사진을 붙이는 것보다 사진을 생략하는 것이 낫다),
   image_keywords(photo_fit이 high일 때만 쓰는 사진 검색어. 이슈 내용과 직접 맞는 사진 검색어 영어 2~3개. 장소·주제를 구체적으로 쓰고 한국 이슈는 "South Korea"/"Seoul"/"Sejong" 등을 붙일 것. 예: 세종 청사 이전이면 ["Sejong city government complex Korea", "Korean government office building"], 증시면 ["stock market chart", "Seoul skyline"]. "government", "parliament", "flag" 같은 포괄 단어만 단독으로 쓰지 말 것(외국 국회·국기 사진이 나옴). 실존 인물·브랜드·로고·국기 금지),
   scene(모든 이슈에 작성. AI 이미지 생성용으로, 이 이슈를 상징하는 '사실적인 보도사진 같은 장면'을 영어 1~2문장으로 묘사. 일반적인 장소·사물·상황 위주로 쓰고 사람은 익명(뒷모습·원경)으로만. 한국 국내 이슈는 장면이 대한민국임이 드러나도록 반드시 "in South Korea"를 넣고 등장하는 사람은 "Korean"으로 명시하며 한국의 실제 환경으로 묘사할 것. 단, AI가 한글을 못 그려 깨진 글자가 생기므로 간판·안내판·전광판·현수막·피켓·화면·신문·서류처럼 글자가 들어가기 쉬운 사물이 화면에 나오지 않는 구도로 쓸 것(핵심 사물 클로즈업, 사람 뒷모습, 배경이 흐린 얕은 심도). 역·거리 장면이면 승강장 바닥·열차 옆면·사람들 뒷모습처럼 글자 없는 부분을 중심으로. 해외 이슈는 헤드라인에 나온 해당 지역의 장면으로 묘사할 것. 실존 인물, 특정 기관·기업의 실제 건물, 로고, 간판, 글자, 숫자, 국기는 넣지 말 것. 예: 기준금리 인상이면 "A calculator and a stack of coins on a bank counseling desk, close-up, soft office light", 폭설이면 "Snow-covered city street at dawn with cars driving slowly and pedestrians holding umbrellas")
+- intro·outro·narration은 모두 존댓말('~습니다/~입니다/~해요')로만 쓸 것.
 - 추가로 intro(오프닝 멘트 1~2문장(“안녕하세요, {edition_name}입니다”로 시작))와 outro(마무리 1문장) 작성.
 - 오직 JSON만 출력: {{"intro": "", "outro": "", "issues": [ ... ]}}
 
@@ -122,6 +123,12 @@ def summarize(news: dict, n: int = 10, edition: str = "아침", edition_name: st
             kept = [x for x in iss if not STOCK.search(f"{x.get('title','')} {x.get('summary','')} {x.get('narration','')}")]
             if len(kept) < len(iss): print(f"주말: 주식·증시 이슈 {len(iss) - len(kept)}개 제거")
             d["issues"] = iss = kept[:n]
+        bad = 0   # 존댓말 검사: 고칠 수 있는 평어는 고치고, 못 고친 문장이 남으면 다음 모델로 재생성
+        for k in ("intro", "outro"):
+            if k in d: d[k], b = polite_fix(d[k]); bad += b
+        for x in iss:
+            x["narration"], b = polite_fix(x.get("narration", "")); bad += b
+        if bad: print(f"존댓말이 아닌 문장 {bad}개를 고치지 못함 -> 다음 모델로"); return None
         good = [x for x in iss if str(x.get("title", "")).strip() and str(x.get("summary", "")).strip() and str(x.get("narration", "")).strip()]
         print(f"이슈 {len(iss)}개 중 제목·요약·나레이션이 모두 있는 것 {len(good)}개")
         if len(good) < max(1, int(n * 0.8)) or not str(d.get("intro", "")).strip(): return None   # 빈·부족한 결과는 게시하지 않고 다음 모델로
@@ -134,6 +141,39 @@ def summarize(news: dict, n: int = 10, edition: str = "아침", edition_name: st
         refs = [int(r) for r in (x.get("refs") or []) if str(r).strip().isdigit() and 1 <= int(r) <= len(flat)]
         x["links"] = [flat[r - 1]["link"] for r in refs if flat[r - 1].get("link")]
     return _fix_dates(data, now)
+
+_HG = 0xAC00
+def _to_polite(w):
+    """'…다'로 끝나는 평어 어절 w를 합쇼체로 바꾼다(했다→했습니다, 한다→합니다, 이다→입니다, 크다→큽니다). 바꿀 수 없으면 None."""
+    c = w[-2:-1]
+    if not c or not ("가" <= c <= "힣"): return None
+    o = ord(c) - _HG; fin = o % 28; base = w[:-2]
+    if fin == 0: return base + chr(ord(c) + 17) + "니다"          # 크다→큽니다, 이다→입니다 (받침 ㅂ=17)
+    if fin == 4: return base + ("습니다" if c == "는" else chr(ord(c) - 4 + 17) + "니다")   # 한다→합니다, 먹는다→먹습니다
+    if fin == 8: return base + chr(ord(c) - 8 + 17) + "니다"      # 길다→깁니다 (ㄹ 탈락)
+    return base + c + "습니다"                                       # 했다·있다·좋다·없다→…습니다
+
+_POLITE_END = ("니다", "요", "까", "죠", "네요", "세요", "시오")
+_SENT = re.compile(r"[^.!?\n]+[.!?]?")
+_QUOTE = re.compile(r"[\"“‘'][^\"”’']*[\"”’']")
+
+def polite_fix(text):
+    """존댓말이 아닌 문장 종결을 고친다. (고친 글, 못 고친 문장 수) — 따옴표 안 인용문은 건드리지 않는다."""
+    if not isinstance(text, str): return text, 0
+    quotes = []
+    masked = _QUOTE.sub(lambda m: quotes.append(m.group(0)) or f"\x00{len(quotes)-1}\x00", text)
+    bad = 0
+    def one(m):
+        nonlocal bad
+        sent = m.group(0); core = sent.rstrip(".!? ")
+        if not core or core.endswith(_POLITE_END) or "\x00" in core[-3:]: return sent
+        w = core.split()[-1] if core.split() else core
+        if w.endswith("다"):
+            f = _to_polite(w)
+            if f: return sent[: len(core) - len(w)] + f + sent[len(core):]
+        bad += 1; return sent
+    out = _SENT.sub(one, masked)
+    return re.sub(r"\x00(\d+)\x00", lambda m: quotes[int(m.group(1))], out), bad
 
 def _fix_dates(data, now):
     """생성 글에 오늘이 아닌 'N월 M일'이 들어가면 오늘 날짜로 바로잡는다."""
