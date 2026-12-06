@@ -3,7 +3,7 @@ import os, sys, json, re, subprocess, tempfile, html as H
 R = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 sys.path.insert(0, os.path.join(R, "src"))
 import sitepage, cards
-d = json.load(open(os.path.join(R, "history/pending_2026-12-07_morning.json"), encoding="utf-8"))
+d = json.loads(subprocess.check_output(["git", "show", "5afd9fa:history/pending_2026-12-07_morning.json"], cwd=R))
 repo, tok = os.environ["GITHUB_REPOSITORY"], os.environ["GITHUB_TOKEN"]
 tmp = tempfile.mkdtemp()
 g = lambda *a: subprocess.run(["git", *a], cwd=tmp, check=True, capture_output=True)
