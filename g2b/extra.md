@@ -1,6 +1,6 @@
-# 나라장터 사전규격·낙찰·계약 (조달청 본청(지방청 제외) SI·SM·IT + 대형 SI·SM 30억 이상, 대전광역시 제외, 용역·공사) — 최근 7일, 조회 2026-12-06 10:16 KST
+# 나라장터 사전규격·낙찰·계약 (조달청 본청(지방청 제외) SI·SM·IT + 대형 SI·SM 30억 이상, 대전광역시 제외, 용역·공사) — 최근 7일, 조회 2026-12-07 05:00 KST
 
-## 사전규격 (RFP 초안·규격서) — 용역 (31건)
+## 사전규격 (RFP 초안·규격서) — 용역 (32건)
 - [한국지역정보개발원] [SI] 차세대 지방행정공통시스템 구축 / 사전규격번호 R26BD00311805 / 153,379,819,860원 / 등록일시 2026-12-04 13:49:37 / 의견마감일시 2026-12-14 23:59:00 / https://www.g2b.go.kr/pn/pnz/pnza/UntyAtchFile/downloadFile.do?bfSpecRegNo=R26BD00311805&fileType=BFDTL&fileSeq=1
 - [행정안전부 국가정보자원관리원 광주센터] [SM] 광주센터 정보시스템2군 운영유지관리 사업(2027년~2028년) / 사전규격번호 R26BD00308574 / 64,284,969,600원 / 등록일시 2026-11-30 10:50:56 / 의견마감일시 2026-12-05 23:59:00 / https://www.g2b.go.kr/pn/pnz/pnza/UntyAtchFile/downloadFile.do?bfSpecRegNo=R26BD00308574&fileType=BFDTL&fileSeq=1
 - [행정안전부 국가정보자원관리원 광주센터] [SM] 광주센터 정보시스템1군  운영유지관리 사업(2027년~2028년) / 사전규격번호 R26BD00309484 / 32,356,327,430원 / 등록일시 2026-12-01 13:48:53 / 의견마감일시 2026-12-06 23:59:00 / https://www.g2b.go.kr/pn/pnz/pnza/UntyAtchFile/downloadFile.do?bfSpecRegNo=R26BD00309484&fileType=BFDTL&fileSeq=1
@@ -26,6 +26,7 @@
 - [조달청] [SI] 2027년 산업재산권 공보발간 및 표준기술문서 DB구축 사업 / 사전규격번호 R26BD00308550 / 1,075,049,480원 / 등록일시 2026-11-30 10:33:57 / 의견마감일시 2026-12-05 23:59:00 / https://www.g2b.go.kr/pn/pnz/pnza/UntyAtchFile/downloadFile.do?bfSpecRegNo=R26BD00308550&fileType=BFDTL&fileSeq=1
 - [조달청] [SI] 천리안위성 2A호 지상국 노후시스템(SW) 개선 / 사전규격번호 R26BD00311241 / 985,508,720원 / 등록일시 2026-12-03 16:30:53 / 의견마감일시 2026-12-08 23:59:00 / https://www.g2b.go.kr/pn/pnz/pnza/UntyAtchFile/downloadFile.do?bfSpecRegNo=R26BD00311241&fileType=BFDTL&fileSeq=2
 - [조달청] [SM] [정보화/중앙/바이오빅데이터과] 2027년 보건의료연구자원정보센터(CODA) 시스템 운영 및 유지관리 / 사전규격번호 R26BD00309801 / 807,029,000원 / 등록일시 2026-12-01 17:45:41 / 의견마감일시 2026-12-06 23:59:00 / https://www.g2b.go.kr/pn/pnz/pnza/UntyAtchFile/downloadFile.do?bfSpecRegNo=R26BD00309801&fileType=BFDTL&fileSeq=1
+- [조달청] [SI] AI HACCP 평가관 구축 정보화전략계획(ISP) 수립 / 사전규격번호 R26BD00312447 / 665,858,600원 / 등록일시 2026-12-06 21:02:30 / 의견마감일시 2026-12-11 23:59:00 / https://www.g2b.go.kr/pn/pnz/pnza/UntyAtchFile/downloadFile.do?bfSpecRegNo=R26BD00312447&fileType=BFDTL&fileSeq=1
 - [조달청] [SI] 의료기기 분야 인공지능 전환 정보화전략계획(ISP) 수립 / 사전규격번호 R26BD00311876 / 581,695,200원 / 등록일시 2026-12-04 14:37:00 / 의견마감일시 2026-12-09 23:59:00 / https://www.g2b.go.kr/pn/pnz/pnza/UntyAtchFile/downloadFile.do?bfSpecRegNo=R26BD00311876&fileType=BFDTL&fileSeq=1
 - [조달청] [SI] KRIBB 전자계약시스템 구축 / 사전규격번호 R26BD00310768 / 504,110,000원 / 등록일시 2026-12-03 07:01:18 / 의견마감일시 2026-12-08 23:59:00 / https://www.g2b.go.kr/pn/pnz/pnza/UntyAtchFile/downloadFile.do?bfSpecRegNo=R26BD00310768&fileType=BFDTL&fileSeq=1
 - [조달청] [SI] 통합캠퍼스 정보화전략계획(ISP) 수립 사업 / 사전규격번호 R26BD00311714 / 504,110,000원 / 등록일시 2026-12-04 11:09:48 / 의견마감일시 2026-12-09 23:59:00 / https://www.g2b.go.kr/pn/pnz/pnza/UntyAtchFile/downloadFile.do?bfSpecRegNo=R26BD00311714&fileType=BFDTL&fileSeq=1
@@ -36,15 +37,14 @@
 ## 사전규격 (RFP 초안·규격서) — 공사 (0건)
 - 해당 건 없음
 
-## 낙찰 결과 — 용역 (1건)
-- [국민건강보험공단] [SI] 2026년 노후 인프라 교체 및 정보시스템 고도화 사업 / 입찰공고번호 R26BK01758110 / 101,617,472,000원 / 낙찰업체 대신정보통신 주식회사 / 낙찰률 - / 개찰일시 2026-11-19 18:11:09
+## 낙찰 결과 — 용역 (0건)
+- 해당 건 없음
 
 ## 낙찰 결과 — 공사 (0건)
 - 해당 건 없음
 
-## 계약 체결 — 용역 (2건)
-- [한국조폐공사] [SM] 차세대 지급결제시스템 유지관리 용역 / 계약번호 R26TE20561556 / 10,711,180,500원 / 체결 2026-12-04 / 업체 주식회사 핑거 / http://www.g2b.go.kr / https://www.g2b.go.kr/link/FIUA027_01/single/?ctrtNo=20243207C37_5&ctrtChgOrd=04&prcmBsneSeCd=조070003&srchName=ctrtCrst&openUrl=Y
-- [동의대학교] [SI] 동의대학교 2023년 통합경비시스템 용역 / 계약번호 R26TE20557673 / 3,684,648,000원 / 체결 2026-12-04 / 업체 케이티텔레캅주식회사 / http://www.g2b.go.kr / https://www.g2b.go.kr/link/FIUA027_01/single/?ctrtNo=20223201BFD_5&ctrtChgOrd=05&prcmBsneSeCd=조070003&srchName=ctrtCrst&openUrl=Y
+## 계약 체결 — 용역 (0건)
+- 해당 건 없음
 
 ## 계약 체결 — 공사 (0건)
 - 해당 건 없음
