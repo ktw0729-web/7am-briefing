@@ -17,6 +17,7 @@ jobs:
       - run: pip install -r requirements.txt
       - run: python main.py --stage publish
         env:
+          REPOST_PUBLIC: "1"
           PENDING: ${{ github.event.inputs.pending_file }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           THREADS_USER_ID: ${{ secrets.THREADS_USER_ID }}

@@ -67,10 +67,12 @@ def publish_stage():
             print(f"목표 시각 {slot_dt:%H:%M}까지 {int(-late*60)}초 대기"); time.sleep(-late * 60)
     brand.current["name"] = pend["edition_name"]
     video_id, link = pend["video_id"], ""
-    if video_id and pend["public"]:
+    if video_id and (pend["public"] or os.getenv("REPOST_PUBLIC")):   # 수동 재게시(repost.yml)는 검수 끝난 판이라 영상도 함께 공개
         from youtube_upload import make_public
-        make_public(video_id); link = f"https://youtu.be/{video_id}"
-        print("YouTube 공개 전환:", video_id)
+        for n in range(3):   # 12/6: 수동 경로에서 공개 전환이 빠져 Threads 글에 영상 링크가 없었다. 일시 오류에 대비해 재시도
+            try: make_public(video_id); link = f"https://youtu.be/{video_id}"; print("YouTube 공개 전환:", video_id); break
+            except Exception as e: print(f"::warning::YouTube 공개 전환 실패({n+1}/3): {e}"); time.sleep(20)
+        else: threads_err = RuntimeError("YouTube 공개 전환 실패 -> 영상 링크 없이 게시")
     urls = pend["urls"]
     if urls and pend.get("run_id") and os.path.isdir("pending/cards"):
         import cardhost
