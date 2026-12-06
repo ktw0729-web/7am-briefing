@@ -175,6 +175,14 @@ def polite_fix(text):
     out = _SENT.sub(one, masked)
     return re.sub(r"\x00(\d+)\x00", lambda m: quotes[int(m.group(1))], out), bad
 
+def opening(intro, now, edition_name):
+    """영상 나레이션 오프닝: 첫 문장을 코드에서 고정 문구('안녕하세요, M월 D일 ○○ 브리핑입니다.')로 쓰고, AI 인사 첫 문장은 걸러 나머지만 잇는다."""
+    first = f"안녕하세요, {now.month}월 {now.day}일 {edition_name}입니다."
+    rest = " ".join(str(intro or "").split())
+    m = re.match(r"\s*안녕하세요[^.!?]*[.!?]?\s*", rest)
+    if m: rest = rest[m.end():]
+    return f"{first} {rest}".strip()
+
 def _fix_dates(data, now):
     """생성 글에 오늘이 아닌 'N월 M일'이 들어가면 오늘 날짜로 바로잡는다."""
     pat = re.compile(r"(\d{1,2})월\s*(\d{1,2})일")

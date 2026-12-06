@@ -190,7 +190,8 @@ def main():
         import cardhost; print(cardhost.publish(f"{out}/cardnews", 'aiphoto_test', ["[0-9]*.png"])); return
 
     # 슬라이드 정의: (종류, 음성 [(문장, 단락끝여부)], 화면 [(문장, 단락번호)], 이슈, 번호, 사진목록)
-    slides = [("intro", [(" ".join(data["intro"].split()), False, -1)], [], None, 0, [])]
+    from summarize import opening   # 나레이션 오프닝 첫 문장은 날짜+판 이름 고정 문구
+    slides = [("intro", [(opening(data["intro"], today, edition_name), False, -1)], [], None, 0, [])]
     for i, x in enumerate(issues, 1):
         photos = [ills[i]] if ills.get(i) else (aiph.get(i) or stock.get(i) or [])   # 셋 다 없으면 분야 색상 배경
         spoken, shown = [(f"{i}번. {x['title']}.", True, -1)], []
