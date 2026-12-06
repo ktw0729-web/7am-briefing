@@ -25,11 +25,12 @@ def _stem(w: str) -> str:
     return w[:-1] if w.endswith("s") and len(w) > 3 else w
 
 def _relevant(tags: str, kw: str) -> bool:
-    """사진 태그에 검색어의 핵심 단어(장소·수식어 제외)가 하나라도 있어야 쓴다. 핵심 단어가 없는 검색어는 통과."""
+    """사진 태그에 검색어의 핵심 단어(장소·수식어 제외)가 절반 이상 있어야 쓴다. 핵심 단어가 없는 검색어는 통과."""
     core = {_stem(w) for w in kw.lower().split() if w not in _GENERIC}
     if not core: return True
     tg = {_stem(w.strip()) for w in tags.lower().replace(",", " ").split()}
-    return any(c in tg or any(t.startswith(c) or c.startswith(t) for t in tg if len(t) > 3 and len(c) > 3) for c in core)
+    hit = sum(1 for c in core if c in tg or any(t.startswith(c) or c.startswith(t) for t in tg if len(t) > 3 and len(c) > 3))
+    return hit >= (len(core) + 1) // 2   # 핵심 단어 절반 이상(올림)이 태그에 있어야 함: 'port'만 겹친 야경 다리 사진 등을 거른다
 
 def _search(kw: str) -> list[str]:
     if os.getenv("PIXABAY_API_KEY"):

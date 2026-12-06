@@ -65,7 +65,8 @@ PROMPT = """너는 뉴스 브리핑 웹페이지의 기자다. 아래 이슈마�
 - 문체: '~했습니다', '~입니다' 합니다체. 첫 단락은 제목·부제와 같은 말을 반복하지 말고 바로 핵심 사실로 시작.
 - 표기: 숫자는 아라비아 숫자(예: 1.5배, 10조 달러, 65세), 영어는 원래 영문(예: AI, APEC, SK).
 - 날짜는 원문에 있는 날짜만 쓰고, '오늘·어제' 같은 상대 표현보다 원문의 날짜를 우선할 것.
-- 오직 JSON만 출력: {{"articles": [{{"no": 이슈번호, "article": "본문"}}]}}
+- 제목·부제가 말하는 핵심 사실(수치 포함)이 원문 발췌에 없으면 그 이슈는 쓰지 말고 "article": "", "covers": false 로 낼 것(다른 기사 내용으로 제목과 다른 글을 쓰지 말 것).
+- 오직 JSON만 출력: {{"articles": [{{"no": 이슈번호, "covers": true, "article": "본문"}}]}}
 
 이슈:
 {items}
@@ -80,7 +81,13 @@ def _write(batch: list, today_kr: str) -> dict:
     prompt = PROMPT.format(today_kr=today_kr, items="\n\n".join(blocks))
     text = (_gemini_once(prompt) if os.getenv("GEMINI_API_KEY") else _claude(prompt)).strip()
     data = json.loads(text[text.find("{"): text.rfind("}") + 1])
-    return {int(a["no"]): str(a.get("article", "")).strip() for a in data.get("articles", []) if a.get("article")}
+    return {int(a["no"]): str(a.get("article", "")).strip() for a in data.get("articles", []) if a.get("article") and a.get("covers", True) is not False}
+
+def title_matches(x: dict, article: str) -> bool:
+    """제목의 퍼센트 수치(예: 44%)가 본문에 없으면 제목과 다른 기사로 본다."""
+    pct = re.findall(r"\d+(?:\.\d+)?\s*%", x.get("title", ""))
+    body = article.replace(" ", "")
+    return all(p.replace(" ", "") in body for p in pct)
 
 def enrich(issues: list) -> int:
     """issues에 article(긴 기사)을 채운다. 채운 개수를 돌려준다."""
@@ -102,6 +109,8 @@ def enrich(issues: list) -> int:
             print("자세한 기사 작성 실패(요약으로 대체):", str(e)[:200]); continue
         for no, x, texts in part:
             a = res.get(no, "")
+            if len(a) >= 200 and not title_matches(x, a):
+                print(f"이슈 {no} 제목 수치가 본문에 없어 자세한 기사 제외(요약 사용): {x['title']}"); continue
             if len(a) >= 200:
                 x["article"] = a
                 x["article_urls"] = [u for u, _ in texts]
