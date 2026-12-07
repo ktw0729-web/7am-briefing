@@ -69,11 +69,11 @@ def fetch(keywords: list[str], dest_prefix: str, n: int = 3) -> list[str]:
     return paths
 
 # AI 이미지(Cloudflare)가 없을 때의 무료 사진 대체: 사건 유형(event_en) -> 제목 속 주제 -> 분야 일반 -> 분야 대표 사진 순.
-_TOPIC = [(r"사이버|해킹|랜섬|정보 ?유출|보안", "server room data center"), (r"비트코인|암호화폐|가상자산", "bitcoin coin"), (r"비|장마|우박|강풍|태풍|폭우|호우", "rain storm"), (r"눈|한파|추위|강추위", "snow winter cold"), (r"산불", "forest fire"),
+_TOPIC = [(r"사이버|해킹|랜섬|정보 ?유출|(?<!국가)보안(?!법)", "server room data center"), (r"비트코인|암호화폐|가상자산", "bitcoin coin"), (r"장마|우박|강풍|태풍|폭우|호우|(?<![가-힣])비(?![가-힣])", "rain storm"), (r"폭설|한파|강추위|(?<![가-힣])눈(?![가-힣])", "snow winter cold"), (r"산불", "forest fire"),
           (r"지진", "earthquake damage"), (r"폭염|무더위", "heat wave sun"), (r"미세먼지", "smog city"), (r"환율|달러", "dollar banknotes"),
           (r"금리|연준|한국은행", "bank interest rate"), (r"수출|무역|항만|물류", "container port ship"), (r"반도체|칩", "semiconductor chip"),
           (r"배터리", "battery"), (r"유조선|호르무즈|해협", "oil tanker sea"), (r"전쟁|공습|미사일", "military"), (r"선거|투표", "ballot box voting"),
-          (r"탄핵|재판|법원|검찰", "courthouse law"), (r"화재|불", "fire firefighter"), (r"교통|사고", "traffic road")]
+          (r"탄핵|재판|법원|검찰", "courthouse law"), (r"화재", "fire firefighter"), (r"교통|사고", "traffic road")]
 _CAT = {"경제": ["economy money", "stock market chart"], "국제": ["world globe", "international diplomacy meeting"],
         "기술": ["technology", "computer circuit"], "사회": ["city people", "street crowd"], "산업": ["factory industry", "manufacturing"]}
 _DEFAULT = {"경제": "business finance", "국제": "earth globe", "기술": "technology", "사회": "city", "산업": "factory"}
