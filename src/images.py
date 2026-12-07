@@ -10,7 +10,8 @@ def provider() -> str:
     return ""
 
 # 내용과 무관한 국기·외국 랜드마크 사진이 걸리는 것을 막기 위한 태그 필터 (Pixabay는 hit마다 tags 제공)
-_BAD_TAGS = ("flag", "flags", "banner", "germany", "german", "deutschland", "reichstag", "bundestag",
+_BAD_TAGS = ("hammer", "egg", "eggs", "chess", "puzzle", "domino", "dominoes", "concept", "metaphor", "abstract", "3d", "render", "symbol", "symbolic",
+             "flag", "flags", "banner", "germany", "german", "deutschland", "reichstag", "bundestag",
              "usa", "american flag", "eu flag", "european union", "union jack", "united kingdom")
 
 def _bad(tags: str, kw: str) -> bool:
@@ -30,7 +31,8 @@ def _relevant(tags: str, kw: str) -> bool:
     if not core: return True
     tg = {_stem(w.strip()) for w in tags.lower().replace(",", " ").split()}
     hit = sum(1 for c in core if c in tg or any(t.startswith(c) or c.startswith(t) for t in tg if len(t) > 3 and len(c) > 3))
-    return hit >= (len(core) + 1) // 2   # 핵심 단어 절반 이상(올림)이 태그에 있어야 함: 'port'만 겹친 야경 다리 사진 등을 거른다
+    return hit >= (len(core) if len(core) <= 2 else -(-len(core) * 3 // 5))   # (12/7 정오: 'cyber attack'에서 'attack'만 겹친 망치·달걀 사진이 통과했다 -> 2단어면 둘 다, 그 이상이면 60% 이상)
+    # 핵심 단어 절반 이상(올림)이 태그에 있어야 함: 'port'만 겹친 야경 다리 사진 등을 거른다
 
 def _search(kw: str, strict: bool = True, k: int = 2) -> list[str]:
     if os.getenv("PIXABAY_API_KEY"):
@@ -67,7 +69,7 @@ def fetch(keywords: list[str], dest_prefix: str, n: int = 3) -> list[str]:
     return paths
 
 # AI 이미지(Cloudflare)가 없을 때의 무료 사진 대체: 사건 유형(event_en) -> 제목 속 주제 -> 분야 일반 -> 분야 대표 사진 순.
-_TOPIC = [(r"비|장마|우박|강풍|태풍|폭우|호우", "rain storm"), (r"눈|한파|추위|강추위", "snow winter cold"), (r"산불", "forest fire"),
+_TOPIC = [(r"사이버|해킹|랜섬|정보 ?유출|보안", "server room data center"), (r"비트코인|암호화폐|가상자산", "bitcoin coin"), (r"비|장마|우박|강풍|태풍|폭우|호우", "rain storm"), (r"눈|한파|추위|강추위", "snow winter cold"), (r"산불", "forest fire"),
           (r"지진", "earthquake damage"), (r"폭염|무더위", "heat wave sun"), (r"미세먼지", "smog city"), (r"환율|달러", "dollar banknotes"),
           (r"금리|연준|한국은행", "bank interest rate"), (r"수출|무역|항만|물류", "container port ship"), (r"반도체|칩", "semiconductor chip"),
           (r"배터리", "battery"), (r"유조선|호르무즈|해협", "oil tanker sea"), (r"전쟁|공습|미사일", "military"), (r"선거|투표", "ballot box voting"),
@@ -80,7 +82,7 @@ def fallback(issue: dict, dest: str, used: set) -> list[str]:
     """{dest}_0.jpg 한 장을 받는다. used에 든 사진(URL)은 같은 판에서 다시 쓰지 않는다. 언론사 사진은 쓰지 않는다. 못 찾으면 []."""
     if not provider(): return []
     ev = str(issue.get("event_en") or "").strip(); title = issue.get("title", "")
-    tiers = ([(ev, True)] if ev else []) + [(w, True) for r, w in _TOPIC if re.search(r, title)] \
+    tiers = [(w, True) for r, w in _TOPIC if re.search(r, title)] + ([(ev, True)] if ev else []) \
         + [(q, False) for q in _CAT.get(issue.get("category"), [])] + [(_DEFAULT.get(issue.get("category"), "city"), False)]
     for kw, strict in tiers:
         try:
