@@ -4,18 +4,19 @@ R = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 sys.path.insert(0, os.path.join(R, "src")); os.chdir(R)
 import aiphoto
 from PIL import Image
-STYLE = ("Soft watercolor and paper-texture flat illustration, gentle muted low-saturation palette of beige, terracotta and blue-gray, "
-         "no outlines, soft edges, visible grainy paper texture, minimalist symbolic composition, wide 16:9 landscape. "
+STYLE = ("Hand-painted wet-on-wet watercolor on textured cotton paper, soft pigment bleeds and washes, visible paper grain, flat shapes, not vector art, "
+         "very muted desaturated palette of beige, terracotta and blue-gray only, no outlines, soft edges, minimalist symbolic composition, "
+         "the whole subject centered with generous empty margin on all sides, wide 16:9 landscape. "
          "No text, no letters, no numbers, no logos, no human faces. Subject: ")
-T = ["a heavy steel bank vault door cracked open, small paper ID cards and card-like sheets drifting out of the crack, a broken padlock below",
+T = ["a whole steel bank vault with its door cracked open, fully visible, small paper ID cards and card-like sheets drifting out of the crack, a broken padlock below",
      "a domed government building with a closed iron gate and a large padlock across it, an empty desk with a stack of papers in the foreground",
-     "a gold coin with a coin symbol on it, shattered by a crack, a broken padlock beside it, a faint circuit pattern in the background",
+     "a plain round coin with a smooth blank surface and no engraving, split by a crack, a broken padlock beside it, a faint circuit pattern in the background",
      "three railway lines fanning out from a city skyline toward the horizon, a sleek commuter train on one of them, soft morning haze",
      "a small car silhouette and a rocket silhouette pulled apart on two sides of a torn paper, a thin descending line between them",
      "a distant fighter jet silhouette above a damaged concrete building with a thin plume of smoke, somber and calm, no people",
-     "two hands shaking over a briefcase full of stacked cash bundles, only hands visible, no faces",
+     "two hands shaking over an open briefcase full of plain blank paper bundles tied with bands, nothing printed on them, only hands visible, no faces",
      "an airplane taking off from a new runway on a coastal island, a tall construction crane beside the terminal, calm sea",
-     "a clock face half sun and half moon above a rising candlestick chart and a small globe, suggesting round-the-clock trading",
+     "a round clock face with only tick marks and no numbers, a sun on one side and a moon on the other, a rising bar chart beneath it, whole subject visible",
      "a satellite in orbit above the curve of the earth with a thin dotted line to a missile being intercepted, dark blue-gray sky"]
 def gen(i):
     base = STYLE + T[i]
