@@ -20,7 +20,7 @@ T = ["a whole steel bank vault with its door cracked open, fully visible, small 
      "a satellite in orbit above the curve of the earth with a thin dotted line to a missile being intercepted, dark blue-gray sky"]
 def gen(i):
     base = STYLE + T[i]
-    for kw in ({"width": 1344, "height": 768}, {}):
+    for kw in ({},):
         try:
             res = aiphoto._run(aiphoto.MODEL, {"prompt": base[:2000], "steps": aiphoto.STEPS, **kw}); aiphoto._add(aiphoto.COST_GEN * (1.5 if kw else 1))
             im = Image.open(io.BytesIO(base64.b64decode(res["image"]))).convert("RGB"); break
