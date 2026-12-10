@@ -143,9 +143,23 @@ def build_prompt(news: dict, n: int = 10, edition: str = "아침", edition_name:
     prompt = PROMPT.format(weekend_rule=wk, today_kr=today_kr, n=n, edition=edition, edition_name=edition_name, covered=("; ".join(covered) or "없음"), headlines="\n".join(lines))
     return prompt, flat, now
 
+def _bg(t):
+    t = re.sub(r"[^0-9A-Za-z가-힣]", "", t or ""); return {t[i:i + 2] for i in range(len(t) - 1)}
+
+def dedupe(issues, covered):
+    """앞선 판(covered 제목)이나 같은 판에서 이미 나온 이슈를 제거한다. 제목 2글자 조각 겹침 비율 0.45 이상이면 같은 이슈로 본다
+    (12/10 정오 실측: 중복쌍 0.57~0.92, 서로 다른 이슈 0.21 이하)."""
+    seen, out = [_bg(c) for c in covered], []
+    for x in issues:
+        b = _bg(x.get("title", ""))
+        if b and any(a and len(a & b) / min(len(a), len(b)) >= 0.45 for a in seen):
+            print("중복 이슈 제거:", x.get("title")); continue
+        seen.append(b); out.append(x)
+    return out
+
 def _summarize_one(news: dict, n: int, edition: str, edition_name: str, covered=(), max_tokens=16000, min_out=9000, extra=None) -> dict:
     wk = datetime.now(ZoneInfo("Asia/Seoul")).weekday() >= 5
-    prompt, flat, now = build_prompt(news, n + (extra if extra is not None else 3) if wk else n, edition, edition_name, covered)   # 주말엔 제외분을 채우려 여유분을 더 받는다
+    prompt, flat, now = build_prompt(news, n + ((extra if extra is not None else 3) if (wk or covered) else 0), edition, edition_name, covered)   # 주말 제외분·중복 제거분을 채우려 여유분을 더 받는다
     import llm
     def ok(text):
         d = llm.json_obj(text); iss = d.get("issues") or []
@@ -154,6 +168,7 @@ def _summarize_one(news: dict, n: int, edition: str, edition_name: str, covered=
             kept = [x for x in iss if not STOCK.search(f"{x.get('title','')} {x.get('summary','')} {x.get('narration','')}")]
             if len(kept) < len(iss): print(f"주말: 주식·증시 이슈 {len(iss) - len(kept)}개 제거")
             d["issues"] = iss = kept[:n]
+        d["issues"] = iss = dedupe(iss, covered)[:n]   # 앞선 판·같은 판 중복 제거 후 n개로 자른다
         bad = 0   # 존댓말 검사: 고칠 수 있는 평어는 고치고, 못 고친 문장이 남으면 다음 모델로 재생성
         for k in ("intro", "outro"):
             if k in d: d[k], b = polite_fix(d[k]); bad += b
