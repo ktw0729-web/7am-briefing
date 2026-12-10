@@ -211,7 +211,7 @@ def main():
     cardnews.build(f"{out}/cardnews", date_str, issues, {s[4]: s[5] for s in slides if s[0] == "issue"},
                    images.provider() if used_photo else "")
 
-    clips, n, jobs = [], 0, []
+    clips, n, jobs, owner = [], 0, [], []
     for kind, spoken, shown, issue, idx, photos in slides:
         for ci, (cap, para_end, pi) in enumerate(spoken):
             png, mp3, mp4 = f"{out}/f{n:03d}.png", f"{out}/a{n:03d}.mp3", f"{out}/c{n:03d}.mp4"
@@ -230,7 +230,7 @@ def main():
                 sub = f"오늘의 핵심 이슈 {total}개" if kind == "intro" else "시청해 주셔서 감사합니다"
                 cards.title_frame(png, date_str, sub, cap)
             jobs.append((cap, mp3, png, mp4, 0.5 if (ci == len(spoken) - 1 or (kind == 'issue' and para_end)) else 0.15))
-            clips.append(os.path.abspath(mp4)); n += 1
+            clips.append(os.path.abspath(mp4)); owner.append(idx); n += 1
     # 음성 합성은 한꺼번에: Gemini TTS가 한 문장이라도 실패하면(무료 한도 등) 한 영상 안에서 목소리가 섞이지 않도록 전부 edge-tts로 다시 만든다
     tts.FELL_BACK = False
     for cap, mp3, png, mp4, pad in jobs:
@@ -269,7 +269,15 @@ def main():
 
     if not a.no_youtube and os.getenv("YT_REFRESH_TOKEN"):
         from youtube_upload import upload
-        desc = f"{brand.BRAND} · {edition_name} {date_str}\n\n" + "\n".join(
+        t0, chap, seen = 0.0, [], set()   # 이슈별 시작 시각(타임스탬프). 첫 줄은 반드시 0:00
+        for cp, ow in zip(clips, owner):
+            if ow not in seen and ow != 99:   # 마무리는 10초 미만일 수 있어(챕터 최소 길이) 따로 두지 않고 마지막 이슈에 포함
+                seen.add(ow); chap.append((t0, "오프닝" if ow == 0 else f"{ow}. {issues[ow - 1]['title']}"))
+            t0 += video._dur(cp)
+        stamps = "\n".join(f"{int(t // 60)}:{int(t % 60):02d} {nm}" for t, nm in chap)
+        repo_ = os.getenv("GITHUB_REPOSITORY", "")
+        site_ = f"https://{repo_.split('/')[0].lower()}.github.io/{repo_.split('/')[1]}/{day}_{key}/" if "/" in repo_ else ""
+        desc = f"{brand.BRAND} · {edition_name} {date_str}\n" + (f"▶ 기사 원문 링크와 자세한 내용: {site_}\n" if site_ else "") + f"\n{stamps}\n\n[이슈 요약]\n" + "\n".join(
             f"{i}. [{x['category']}] {x['title']} - {x['subtitle']}" for i, x in enumerate(issues, 1))
         desc += "\n\n※ 언론 보도를 AI로 요약·재구성한 영상입니다."
         if used_photo:
@@ -278,7 +286,8 @@ def main():
             desc += "\n일부 장면 이미지는 AI로 생성한 것으로 실제 사진이 아닙니다."
         # 공개 모드 + 예약 실행이면: 지금 올려 두고(처리 시간 확보) YouTube가 목표 시각에 자동 공개
         publish_at = target.isoformat() if (scheduled and privacy == "public") else None
-        video_id = upload(final, f"[{date_str}] {edition_name} - 오늘의 핵심 이슈 {total}", desc, privacy, publish_at, thumb)
+        kw = " · ".join(x["title"][:22].rstrip() for x in issues[:2])   # 제목에 그날 핵심 이슈 키워드(검색 노출). 100자 제한
+        video_id = upload(final, f"[{today.month}.{today.day} {edition_name}] {kw}"[:100], desc, privacy, publish_at, thumb)
         print("YouTube:", video_id, f"(예약 공개 {publish_at})" if publish_at else f"({privacy})")
 
     # 상세 웹페이지(GitHub Pages): 스레드 링크로 연결. 목표 시각 전에 미리 올려 둔다.
