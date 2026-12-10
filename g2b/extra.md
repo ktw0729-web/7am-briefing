@@ -1,4 +1,4 @@
-# 나라장터 사전규격·낙찰·계약 (조달청 본청(지방청 제외) SI·SM·IT + 대형 SI·SM 30억 이상, 대전광역시 제외, 용역·공사) — 최근 7일, 조회 2026-12-10 17:36 KST
+# 나라장터 사전규격·낙찰·계약 (조달청 본청(지방청 제외) SI·SM·IT + 대형 SI·SM 30억 이상, 대전광역시 제외, 용역·공사) — 최근 7일, 조회 2026-12-11 05:01 KST
 
 ## 사전규격 (RFP 초안·규격서) — 용역 (21건)
 - [한국지역정보개발원] [SI] 차세대 지방행정공통시스템 구축 / 사전규격번호 R26BD00311805 / 153,379,819,860원 / 등록일시 2026-12-04 13:49:37 / 의견마감일시 2026-12-14 23:59:00 / https://www.g2b.go.kr/pn/pnz/pnza/UntyAtchFile/downloadFile.do?bfSpecRegNo=R26BD00311805&fileType=BFDTL&fileSeq=1
@@ -37,7 +37,8 @@
 ## 낙찰 결과 — 공사 (0건)
 - 해당 건 없음
 
-## 계약 체결 — 용역 (1건)
+## 계약 체결 — 용역 (2건)
+- [서울시설공단] [SI·SM] 2024-2026년도 정보시스템 통합유지보수 용역(3차년도) / 계약번호 R26TE20706884 / 5,965,423,100원 / 체결 2026-12-10 / 업체 주식회사 유알피 / http://www.g2b.go.kr / https://www.g2b.go.kr/link/FIUA027_01/single/?ctrtNo=R25TA01227510&ctrtChgOrd=02&prcmBsneSeCd=조070003&srchName=ctrtCrst&openUrl=Y
 - [재단법인서울에이아이재단] [SM] 2026년 서울특별시 AI디지털배움터 교육 운영 용역 / 계약번호 R26TE20764343 / 3,455,218,500원 / 체결 2026-12-07 / 업체 씨제이올리브네트웍스 주식회사, 주식회사 에이럭스 / http://www.g2b.go.kr / https://www.g2b.go.kr/link/FIUA027_01/single/?ctrtNo=R26TA01708476&ctrtChgOrd=01&prcmBsneSeCd=조070003&srchName=ctrtCrst&openUrl=Y
 
 ## 계약 체결 — 공사 (0건)
