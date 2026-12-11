@@ -188,6 +188,16 @@ if __name__ == "__main__":
     a = ap.parse_args()
     key = os.environ.get("G2B_SERVICE_KEY") or sys.exit("환경변수 G2B_SERVICE_KEY 가 없습니다.")
     raw = {k: fetch_all(k, a.days, key) for k in ("용역", "공사")}  # 물품(물품계약)은 제외
+    # 진단: 기관명에 '조달청'이 들어간 공고가 어떤 기관명으로 오는지 로그에 남긴다 (필터가 놓치는 표기가 있는지 확인용)
+    from collections import Counter
+    for k, v in raw.items():
+        c = Counter((it.get("dminsttNm") or "(수요기관 없음)", it.get("ntceInsttNm") or "(공고기관 없음)")
+                    for it in v if "조달청" in (it.get("dminsttNm") or "") + (it.get("ntceInsttNm") or ""))
+        print(f"[진단/{k}] 조달청 포함 (수요기관, 공고기관) 조합 {sum(c.values())}건: {c.most_common(15)}", file=sys.stderr)
+        # 공고기관이 조달청인데 수요기관 표기가 '조달청' 정확 일치가 아닌 건(수요기관 여러 곳 등)의 기관 관련 필드 원문 샘플
+        ex = [it for it in v if "조달청" in (it.get("ntceInsttNm") or "") and (it.get("dminsttNm") or "").strip() not in ORGS]
+        for it in ex[:5]:
+            print(f"[진단/{k}/샘플] {it.get('bidNtceNo')} " + json.dumps({f: x for f, x in it.items() if "instt" in f.lower()}, ensure_ascii=False), file=sys.stderr)
     results = {k: select(v) for k, v in raw.items()}
     shown = {r["공고번호"] for rows in results.values() for r in rows}
     results[SISM_TITLE] = select_sism(raw["용역"], shown)
