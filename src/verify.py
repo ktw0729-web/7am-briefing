@@ -48,7 +48,8 @@ def check(issues: list) -> int:
         bad = flags(x, src)
         if not bad: continue
         print(f"사실 검증: 이슈 {no} 원문에 없는 표현 {bad} -> 원문 기준으로 다시 작성")
-        def ok(d):
+        def ok(text):
+            d = json.loads(text[text.find("{"): text.rfind("}") + 1])
             if not (isinstance(d, dict) and all(str(d.get(k, "")).strip() for k in ("subtitle", "summary", "narration"))): return None
             f = flags(d, src)
             if f: print("  새 글에도 원문에 없는 표현:", f); return None   # 새 글도 규칙을 통과해야 쓴다
