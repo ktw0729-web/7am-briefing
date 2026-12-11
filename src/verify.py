@@ -55,7 +55,7 @@ def check(issues: list) -> int:
             return d
         try:
             d, tag = llm.generate(PROMPT.format(bad=", ".join(bad), title=x["title"], subtitle=x.get("subtitle", ""), summary=x.get("summary", ""),
-                                                narration=x.get("narration", ""), src=src[:6000]), ok, label="사실검증", max_tokens=1800, log_chars=600, min_out=500)
+                                                narration=x.get("narration", ""), src=src[:6000]), ok, label="사실검증", max_tokens=1800, log_chars=600, min_out=150)
         except Exception as e:
             print(f"  이슈 {no} 다시 쓰기 실패: {str(e)[:120]} -> 원문 기사로 대체 불가, 의심 표현 유지 (로그 확인 필요)"); continue
         for k in ("subtitle", "summary", "narration"):
