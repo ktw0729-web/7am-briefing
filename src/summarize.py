@@ -38,18 +38,24 @@ PROMPT = """아래는 지금 시점의 분야별 뉴스 헤드라인(언론사 �
 def summarize(news: dict, n: int = 10, edition: str = "아침", edition_name: str = "브리핑", covered=()) -> dict:
     """Groq 무료 분당 토큰 한도(8,000)에 한 번에 안 들어가면 분야를 나눠 여러 번 요청해 합친다(요청 사이는 llm이 한도만큼 기다림)."""
     import llm
-    provs = llm._providers(); k = 1
-    if provs and provs[0][0] == "groq":
-        base = len(build_prompt({}, n, edition, edition_name, covered)[0]); total = len(build_prompt(news, n, edition, edition_name, covered)[0])
-        for k in (1, 2, 3, 4):
-            est = (base + (total - base) / k) / llm.CHARS_PER_TOKEN; out = (n / k + 1) * 650
-            if est + out + 300 <= llm.GROQ_TPM["openai/gpt-oss-120b"]: break
+    provs = llm._providers()
+    cats = sorted(((c, v) for c, v in news.items() if v), key=lambda kv: -len(kv[1]))   # 빈 분야는 요약에 넣지 않는다
+
+    def split(k):   # 헤드라인 수가 비슷하도록 분야를 k묶음으로 나눈다
+        gs = [[] for _ in range(k)]; sz = [0] * k
+        for cat, items in cats:
+            j = sz.index(min(sz)); gs[j].append(cat); sz[j] += len(items)
+        return [g for g in gs if g], [z for g, z in zip(gs, sz) if g]
+    groups, sizes = split(1)
+    if provs and provs[0][0] == "groq":   # 실제로 가장 큰 묶음의 프롬프트가 분당 한도에 들어가는 가장 작은 k를 고른다(12/11 저녁: 평균으로 계산해 60개 묶음이 한도 초과)
+        for k in range(1, len(cats) + 1):
+            groups, sizes = split(k); nk = len(groups)
+            worst = max(len(build_prompt({c: news[c] for c in g}, -(-n // nk) + 1, edition, edition_name, covered)[0]) for g in groups)
+            reserve = 450 * (-(-n // nk) + 1) + 600   # 실제 요청이 잡는 응답 공간(_summarize_one의 min_out)
+            if worst / llm.CHARS_PER_TOKEN + reserve + 500 <= llm.GROQ_TPM["openai/gpt-oss-120b"]: break
+    k = len(groups)
     if k == 1:
         return _summarize_one(news, n, edition, edition_name, covered)
-    groups = [[] for _ in range(k)]; sizes = [0] * k          # 헤드라인 수가 비슷하도록 분야를 나눈다
-    for cat, items in sorted(((c, v) for c, v in news.items() if v), key=lambda kv: -len(kv[1])):   # 빈 분야는 요약에 넣지 않는다
-        j = sizes.index(min(sizes)); groups[j].append(cat); sizes[j] += len(items)
-    groups, sizes = [g for g in groups if g], [z for g, z in zip(groups, sizes) if g]; k = len(groups)
     results, cov = [], list(covered)
     for j, cats in enumerate(groups):
         nj = n // k + (1 if j < n % k else 0)
