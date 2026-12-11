@@ -49,8 +49,10 @@ def check(issues: list) -> int:
         if not bad: continue
         print(f"사실 검증: 이슈 {no} 원문에 없는 표현 {bad} -> 원문 기준으로 다시 작성")
         def ok(d):
-            return d if isinstance(d, dict) and all(str(d.get(k, "")).strip() for k in ("subtitle", "summary", "narration")) \
-                and not flags(d, src) else None   # 새 글도 규칙을 통과해야 쓴다
+            if not (isinstance(d, dict) and all(str(d.get(k, "")).strip() for k in ("subtitle", "summary", "narration"))): return None
+            f = flags(d, src)
+            if f: print("  새 글에도 원문에 없는 표현:", f); return None   # 새 글도 규칙을 통과해야 쓴다
+            return d
         try:
             d, tag = llm.generate(PROMPT.format(bad=", ".join(bad), title=x["title"], subtitle=x.get("subtitle", ""), summary=x.get("summary", ""),
                                                 narration=x.get("narration", ""), src=src[:6000]), ok, label="사실검증", max_tokens=1800, log_chars=600, min_out=500)
