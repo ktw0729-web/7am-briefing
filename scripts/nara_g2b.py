@@ -194,6 +194,10 @@ if __name__ == "__main__":
         c = Counter((it.get("dminsttNm") or "(수요기관 없음)", it.get("ntceInsttNm") or "(공고기관 없음)")
                     for it in v if "조달청" in (it.get("dminsttNm") or "") + (it.get("ntceInsttNm") or ""))
         print(f"[진단/{k}] 조달청 포함 (수요기관, 공고기관) 조합 {sum(c.values())}건: {c.most_common(15)}", file=sys.stderr)
+        # 공고기관이 조달청인데 수요기관 표기가 '조달청' 정확 일치가 아닌 건(수요기관 여러 곳 등)의 기관 관련 필드 원문 샘플
+        ex = [it for it in v if "조달청" in (it.get("ntceInsttNm") or "") and (it.get("dminsttNm") or "").strip() not in ORGS]
+        for it in ex[:5]:
+            print(f"[진단/{k}/샘플] {it.get('bidNtceNo')} " + json.dumps({f: x for f, x in it.items() if "instt" in f.lower()}, ensure_ascii=False), file=sys.stderr)
     results = {k: select(v) for k, v in raw.items()}
     shown = {r["공고번호"] for rows in results.values() for r in rows}
     results[SISM_TITLE] = select_sism(raw["용역"], shown)
