@@ -114,6 +114,7 @@ def enrich(issues: list) -> int:
             if len(a) >= 200:
                 x["article"] = a
                 x["article_urls"] = [u for u, _ in texts]
+                x["_src"] = "\n".join(t for _, t in texts)   # verify.check가 쓰고 지운다
                 done += 1
     print(f"자세한 기사 {done}/{len(issues)}개 작성")
     return done

@@ -164,6 +164,7 @@ def main():
         try:
             import article
             article.enrich(issues)
+            import verify; verify.check(issues)   # 원문 기준 사실 검증(직책·기관·수치)
             json.dump(data, open(f"{out}/issues.json", "w", encoding="utf-8"), ensure_ascii=False, indent=2)
         except Exception as e:
             print("자세한 기사 단계 실패(요약으로 대체):", e)
