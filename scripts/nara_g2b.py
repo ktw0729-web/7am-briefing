@@ -1,6 +1,6 @@
 """나라장터 입찰공고 조회 (공공데이터포털 '조달청_나라장터 입찰공고정보서비스', End Point .../BidPublicInfoService02).
 
-수요기관이 '조달청'(본청) 또는 '대전광역시'(본청)인 공고를 출력한다. (정확히 일치; 지방조달청·자치구·교육청 등은 제외)
+공고기관이 '조달청'(본청)인 공고를 출력한다(조달청이 대행하는 다른 기관 수요 건 포함, 수요기관은 별도 표기). 정확히 일치; 지방조달청 등은 제외.
 물품(물품계약) 공고는 조회·출력하지 않는다(용역·공사만).
 추가로 전국 모든 수요기관의 '대형 SI·SM 용역'(사업명 키워드 + 추정금액 30억 원 이상)을 별도 구역으로 출력한다.
 
@@ -23,7 +23,7 @@ OPS = {
     "물품": ["getBidPblancListInfoThng02", "getBidPblancListInfoThng"],
     "공사": ["getBidPblancListInfoCnstwk02", "getBidPblancListInfoCnstwk"],
 }
-ORGS = {"조달청", "대전광역시"}
+ORGS = {"조달청"}  # 공고기관(ntceInsttNm)이 조달청 본청인 공고. 지방조달청은 제외(정확히 일치)
 BIG_WON = 3_000_000_000  # 대형 기준: 추정금액 30억 원 이상
 SISM_TITLE = "대형 SI·SM 용역 (전국, 추정 30억원 이상)"
 # 사업명에 'IT 대상어' 와 '구축/유지관리 행위어'가 함께 있어야 SI·SM 으로 본다. 나라장터에 SI/SM 분류는 없어 글자로 추정한다.
@@ -97,11 +97,12 @@ def org_of(it):
 def select(items):
     rows = []
     for it in items:
-        org = org_of(it)
-        if org not in ORGS:
+        if (it.get("ntceInsttNm") or "").strip() not in ORGS:
             continue
+        dm = (it.get("dminsttNm") or "").strip()
         rows.append({
-            "수요기관": org,
+            "수요기관": "조달청",
+            "대행수요": dm if dm and dm not in ORGS else "",
             "공고번호": f"{it.get('bidNtceNo', '')}-{it.get('bidNtceOrd', '')}",
             "사업명": (it.get("bidNtceNm") or "").strip(),
             "추정가격": it.get("presmptPrce") or "",
@@ -167,14 +168,16 @@ def money(v):
 
 def to_md(results, days):
     now = datetime.now(KST).strftime("%Y-%m-%d %H:%M")
-    lines = [f"# 나라장터 공고 (조달청 본청·대전광역시 수요 + 대형 SI·SM) — 최근 {days}일, 조회 {now} KST", ""]
+    lines = [f"# 나라장터 공고 (조달청 본청 공고 + 대형 SI·SM) — 최근 {days}일, 조회 {now} KST", ""]
     for kind, rows in results.items():
         lines.append(f"## {kind} ({len(rows)}건)")
         if not rows:
             lines.append("- 해당 공고 없음")
         for r in rows:
             lines.append(
-                f"- [{r['수요기관']}] {r['사업명']} / 공고번호 {r['공고번호']} / {money(r['추정가격'])}"
+                f"- [{r['수요기관']}] {r['사업명']} / 공고번호 {r['공고번호']}"
+                + (f" / 수요기관 {r['대행수요']}" if r.get("대행수요") else "")
+                + f" / {money(r['추정가격'])}"
                 f" / 마감 {r['입찰마감'] or '-'} / 개찰 {r['개찰일시'] or '-'}"
                 + (f" / {r['링크']}" if r["링크"] else ""))
         lines.append("")

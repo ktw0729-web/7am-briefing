@@ -202,15 +202,6 @@ def demand_orgs(it):
     return [t.strip() for t in re.split(r"[\^\[\],]", raw) if re.search("[가-힣]", t)]
 
 
-def is_proxy_contract(it):
-    """조달청(본청·지방청)이 다른 기관을 대신해 체결한 대행 계약인가."""
-    ctr = pick(it, "cntrctInsttNm")
-    if "조달청" not in ctr:
-        return False
-    dem = demand_orgs(it)
-    return bool(dem) and not any(o in g.ORGS for o in dem)
-
-
 def demand_names(it):
     """계약의 수요기관 이름만('[1^코드^기관명^구분^...]' 의 3번째 칸)."""
     out = []
@@ -263,7 +254,7 @@ def keep(org_list, name, kind, amt):
 
 def to_md(days, key):
     now = datetime.now(g.KST).strftime("%Y-%m-%d %H:%M")
-    lines = [f"# 나라장터 사전규격·낙찰·계약 (조달청 본청(지방청 제외) SI·SM·IT + 대형 SI·SM 30억 이상, 대전광역시 제외, 용역·공사) — 최근 {days}일, 조회 {now} KST", ""]
+    lines = [f"# 나라장터 사전규격·낙찰·계약 (조달청 본청(지방청 제외, 대행 건 포함) SI·SM·IT + 대형 SI·SM 30억 이상, 대전광역시 제외, 용역·공사) — 최근 {days}일, 조회 {now} KST", ""]
     for svc in SERVICES:
         for kind in ("용역", "공사"):
             items, op, err = call(svc, kind, days, key)
@@ -275,12 +266,11 @@ def to_md(days, key):
                 org_list, name, no, amt, meta, links = row(svc, it)
                 disp = org_list
                 if svc == "계약":
-                    if is_proxy_contract(it) or "지방조달청" in pick(it, "cntrctInsttNm"):
-                        continue  # 조달청 대행 계약, 지방조달청 체결 건 제외
-                    dem = demand_orgs(it)
-                    if dem:
-                        org_list = dem
                     ctr = pick(it, "cntrctInsttNm")
+                    dem = demand_orgs(it)
+                    if "지방조달청" in ctr or "대전광역시" in dem:
+                        continue  # 지방조달청 체결 건, 대전광역시 수요 건 제외 (조달청 대행 계약은 포함)
+                    org_list = [ctr] if ctr in g.ORGS else (dem or org_list)
                     if "조달청" in ctr:
                         # 조달청이 체결한 계약은 계약기관을 앞에 두고 수요기관을 함께 표기
                         disp = [ctr]
