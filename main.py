@@ -10,7 +10,11 @@ import cards, cardnews, tts, video, images, brand, illust, aiphoto
 # 자막 표시 방식: "sentence" = 읽는 문장 하나만 / "paragraph" = 읽는 단락 전체 (둘 다 흰색, 이전·다음 글은 숨김)
 SUBTITLE_MODE = os.getenv("SUBTITLE_MODE", "sentence")
 
-SLOTS = {"morning": 6 * 60, "noon": 11 * 60 + 30, "evening": 20 * 60 + 30}   # 게시 목표 시각(KST, 자정부터의 분)
+# Threads 게시 시각 구간(KST, 자정부터의 분): 굿모닝 06:30~07:00 / 정오 11:30~12:00 / 굿나잇 19:00~19:30. 날짜·판으로 시드를 정해 그날 안에서는 항상 같은 시각이 나온다.
+WINDOWS = {"morning": (6 * 60 + 30, 7 * 60), "noon": (11 * 60 + 30, 12 * 60), "evening": (19 * 60, 19 * 60 + 30)}
+def slot_for(key, day):
+    import random
+    lo, hi = WINDOWS[key]; return random.Random(f"{day}-{key}").randint(lo, hi - 1)   # 구간 끝 분은 포함하지 않음(예: 06:30~06:59)
 
 def split_caption(text: str, limit: int = 70) -> list[str]:
     """나레이션을 자막 단위(문장, 길면 쉼표/공백에서 분할)로 쪼갠다."""
@@ -125,9 +129,9 @@ def main():
     if os.getenv("DEDUP") == "1" and (os.path.exists(flag) or os.path.exists(pend_mark)):
         print(f"{today:%Y-%m-%d} {key}판은 이미 게시됨/승인 대기 중 -> 건너뜀"); return
     if os.getenv("DEDUP") == "1":   # 스케줄이 몇 시간 늦게 도착한 경우(GitHub 지연) 엉뚱한 시간대에 올리지 않고 건너뜀
-        slot_ = SLOTS[key]
+        slot_ = slot_for(key, today.strftime('%Y-%m-%d'))
         late_min = today.hour * 60 + today.minute - slot_
-        if late_min > 150 or late_min < -120:   # 너무 늦게/너무 일찍(전날 판의 지연 도착 등) 시작된 실행은 건너뜀
+        if late_min > 150 or late_min < -300:   # 너무 늦게/너무 일찍(전날 판의 지연 도착 등) 시작된 실행은 건너뜀
             print(f"{key}판 목표({slot_//60:02d}:{slot_%60:02d}) 대비 {late_min}분 차이로 시작됨 -> 게시하지 않고 건너뜀"); return
     brand.current["name"] = edition_name
     date_str = f"{today.year}.{today.month}.{today.day}"
@@ -212,44 +216,47 @@ def main():
     cardnews.build(f"{out}/cardnews", date_str, issues, {s[4]: s[5] for s in slides if s[0] == "issue"},
                    images.provider() if used_photo else "")
 
-    clips, n, jobs, owner = [], 0, [], []
-    for kind, spoken, shown, issue, idx, photos in slides:
-        for ci, (cap, para_end, pi) in enumerate(spoken):
-            png, mp3, mp4 = f"{out}/f{n:03d}.png", f"{out}/a{n:03d}.mp3", f"{out}/c{n:03d}.mp4"
-            if kind == "issue":
-                # 단락이 바뀌면 화면(사진)이 바뀌고, 자막은 읽는 부분만 흰색으로 표시 (제목 낭독 중에는 자막 없음)
-                photo = photos[max(pi, 0) % len(photos)] if photos else None
-                if pi < 0:
-                    units = []
-                elif SUBTITLE_MODE == "paragraph":
-                    units = [(c, 0) for c, p_ in shown if p_ == pi]
+    VIDEO = os.getenv("VIDEO") == "1"   # 영상 제작·YouTube 업로드는 사용자 요청(12/12)으로 중단. 다시 켜려면 워크플로 env에 VIDEO: "1"
+    clips, owner, n, final = [], [], 0, ""
+    if VIDEO:
+        jobs = []
+        for kind, spoken, shown, issue, idx, photos in slides:
+            for ci, (cap, para_end, pi) in enumerate(spoken):
+                png, mp3, mp4 = f"{out}/f{n:03d}.png", f"{out}/a{n:03d}.mp3", f"{out}/c{n:03d}.mp4"
+                if kind == "issue":
+                    # 단락이 바뀌면 화면(사진)이 바뀌고, 자막은 읽는 부분만 흰색으로 표시 (제목 낭독 중에는 자막 없음)
+                    photo = photos[max(pi, 0) % len(photos)] if photos else None
+                    if pi < 0:
+                        units = []
+                    elif SUBTITLE_MODE == "paragraph":
+                        units = [(c, 0) for c, p_ in shown if p_ == pi]
+                    else:
+                        units = [(cap, 0)]
+                    cards.issue_frame(png, idx, total, issue, date_str, units, None, photo,
+                                      images.provider() if used_photo else "")
                 else:
-                    units = [(cap, 0)]
-                cards.issue_frame(png, idx, total, issue, date_str, units, None, photo,
-                                  images.provider() if used_photo else "")
-            else:
-                sub = f"오늘의 핵심 이슈 {total}개" if kind == "intro" else "시청해 주셔서 감사합니다"
-                cards.title_frame(png, date_str, sub, cap)
-            jobs.append((cap, mp3, png, mp4, 0.5 if (ci == len(spoken) - 1 or (kind == 'issue' and para_end)) else 0.15))
-            clips.append(os.path.abspath(mp4)); owner.append(idx); n += 1
-    # 음성 합성은 한꺼번에: Gemini TTS가 한 문장이라도 실패하면(무료 한도 등) 한 영상 안에서 목소리가 섞이지 않도록 전부 edge-tts로 다시 만든다
-    tts.FELL_BACK = False
-    for cap, mp3, png, mp4, pad in jobs:
-        tts.speak(cap, mp3)
-        if tts.FELL_BACK: break
-    if tts.FELL_BACK:
-        print("Gemini TTS 실패 -> 이 영상 전체를 edge-tts로 다시 합성")
-        os.environ["TTS_PROVIDER"] = "edge"
-        for cap, mp3, png, mp4, pad in jobs: tts.speak(cap, mp3)
-    for cap, mp3, png, mp4, pad in jobs: video.clip(png, mp3, mp4, pad=pad)
-    final = f"{out}/news_{today.strftime('%Y%m%d')}_{key}.mp4"
-    video.concat(clips, os.path.abspath(final), os.path.abspath(f"{out}/list.txt"))
-    print("영상 생성:", final, f"(자막 {n}컷)")
+                    sub = f"오늘의 핵심 이슈 {total}개" if kind == "intro" else "시청해 주셔서 감사합니다"
+                    cards.title_frame(png, date_str, sub, cap)
+                jobs.append((cap, mp3, png, mp4, 0.5 if (ci == len(spoken) - 1 or (kind == 'issue' and para_end)) else 0.15))
+                clips.append(os.path.abspath(mp4)); owner.append(idx); n += 1
+        # 음성 합성은 한꺼번에: Gemini TTS가 한 문장이라도 실패하면(무료 한도 등) 한 영상 안에서 목소리가 섞이지 않도록 전부 edge-tts로 다시 만든다
+        tts.FELL_BACK = False
+        for cap, mp3, png, mp4, pad in jobs:
+            tts.speak(cap, mp3)
+            if tts.FELL_BACK: break
+        if tts.FELL_BACK:
+            print("Gemini TTS 실패 -> 이 영상 전체를 edge-tts로 다시 합성")
+            os.environ["TTS_PROVIDER"] = "edge"
+            for cap, mp3, png, mp4, pad in jobs: tts.speak(cap, mp3)
+        for cap, mp3, png, mp4, pad in jobs: video.clip(png, mp3, mp4, pad=pad)
+        final = f"{out}/news_{today.strftime('%Y%m%d')}_{key}.mp4"
+        video.concat(clips, os.path.abspath(final), os.path.abspath(f"{out}/list.txt"))
+        print("영상 생성:", final, f"(자막 {n}컷)")
     if a.dry_run:
         return
 
     # 예약 게시: 스케줄 실행(PUBLISH_WAIT=1)은 목표 시각(06:00/11:30/20:30 KST) 전(최대 5시간)에 만들어 두고 그 시각에 맞춰 게시한다.
-    slot = SLOTS[key]
+    slot = slot_for(key, day)
     target = today.replace(hour=slot // 60, minute=slot % 60, second=0, microsecond=0)
     left = (target - dt.datetime.now(ZoneInfo("Asia/Seoul"))).total_seconds()
     scheduled = os.getenv("PUBLISH_WAIT") == "1" and 0 < left < 18000
@@ -268,7 +275,7 @@ def main():
     base = Image.new("RGB", src.size, "#101418"); base.paste(src, (0, 125))   # 글자를 화면 가운데로
     base.resize((1280, 720)).save(thumb, quality=92)
 
-    if not a.no_youtube and os.getenv("YT_REFRESH_TOKEN"):
+    if VIDEO and not a.no_youtube and os.getenv("YT_REFRESH_TOKEN"):
         from youtube_upload import upload
         t0, chap, seen = 0.0, [], set()   # 이슈별 시작 시각(타임스탬프). 첫 줄은 반드시 0:00
         for cp, ow in zip(clips, owner):
