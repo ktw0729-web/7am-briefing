@@ -83,7 +83,7 @@ def publish_stage():
             print("Threads:", post_thread(pend["date_str"], pend["intro"], pend["issues"], link, urls, pend["page_url"]))
         except Exception as e:   # Threads가 실패해도 인스타그램·게시 기록은 진행하고, 마지막에 실패로 끝내 알린다
             threads_err = e; print(f"::error::Threads 게시 실패: {e}")
-    if os.getenv("IG_ACCESS_TOKEN") and os.getenv("IG_USER_ID"):
+    if os.getenv("IG_POST") == "1" and os.getenv("IG_ACCESS_TOKEN") and os.getenv("IG_USER_ID"):   # 인스타 게시는 사용자 요청(12/12)으로 중단. 다시 켜려면 워크플로 env에 IG_POST: "1"
         try:
             import instagram_post
             jp = [urls[k] for k in sorted(urls) if k.endswith(".jpg") and not k.startswith(("00_", "99_"))][:10]
@@ -333,7 +333,7 @@ def main():
             print("승인 대기 상태로 저장:", pend_mark); return
         if urls: urls = cardhost.ensure(cdir, run_id, urls, PAT)   # 게시 직전 주소 확인(없으면 재업로드)
         print("Threads:", post_thread(date_str, data["intro"], issues, link, urls, page_url))
-        if os.getenv("IG_ACCESS_TOKEN") and os.getenv("IG_USER_ID"):
+        if os.getenv("IG_POST") == "1" and os.getenv("IG_ACCESS_TOKEN") and os.getenv("IG_USER_ID"):   # 인스타 게시는 사용자 요청(12/12)으로 중단. 다시 켜려면 워크플로 env에 IG_POST: "1"
             try:
                 import instagram_post
                 jp = [urls[k] for k in sorted(urls) if k.endswith(".jpg") and not k.startswith(("00_", "99_"))][:10]   # 표지·안내 카드는 빼고 이슈 10개(표지 내용은 캡션 텍스트로 대체)
