@@ -6,10 +6,18 @@ API = "https://graph.facebook.com/v21.0"
 def _tok():
     return "".join(os.environ["IG_ACCESS_TOKEN"].split()).strip("\"'")
 
+class PermError(RuntimeError):
+    """권한·토큰·앱 제한 오류: 즉시 중단(재시도 없음)."""
+
+def _perm(j):
+    e = j.get("error") if isinstance(j, dict) else None
+    return bool(e) and (e.get("code") in (10, 190, 200, 102, 4) or e.get("type") == "OAuthException")
+
 def _post(path, **data):
     data["access_token"] = _tok()
     r = requests.post(f"{API}/{path}", data=data, timeout=30)
     j = r.json()
+    if _perm(j): raise PermError(f"Instagram 권한 오류 {r.status_code}: {j}")
     if "id" not in j:
         raise RuntimeError(f"Instagram {path} 실패 {r.status_code}: {j}")
     return j["id"]
@@ -17,6 +25,7 @@ def _post(path, **data):
 def _wait(cid, tries=20):
     for _ in range(tries):
         r = requests.get(f"{API}/{cid}", params={"fields": "status_code", "access_token": _tok()}, timeout=30).json()
+        if _perm(r): raise PermError(f"Instagram 권한 오류: {r}")
         if r.get("status_code") == "FINISHED":
             return
         if r.get("status_code") in ("ERROR", "EXPIRED"):

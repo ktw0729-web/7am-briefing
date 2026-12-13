@@ -42,6 +42,9 @@ def main():
         if os.getenv("GITHUB_TOKEN"):
             import cardhost; print("미리보기:", cardhost.publish(out, "preview_weekly", ["weekly_up.png", "weekly_down.png"]))
         return
+    if os.getenv("THREADS_POST") != "1":   # Threads 게시 꺼짐(12/13 Meta 앱 제한) -> API 호출 없이 정상 종료
+        print("Threads 게시 꺼짐(THREADS_POST!=1) -> 건너뜀"); os.makedirs("history", exist_ok=True)
+        open(flag, "w").write("threads-off " + dt.datetime.now(ZoneInfo("Asia/Seoul")).isoformat()); return
     import cardhost
     urls = cardhost.publish(out, f"{now:%Y%m%d}_weekly", ["weekly_up.png", "weekly_down.png"])
     if len(urls) < 2: print("카드 이미지 업로드 실패 -> 게시하지 않음"); sys.exit(1)

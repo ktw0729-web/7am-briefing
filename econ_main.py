@@ -44,6 +44,9 @@ def main():
         if os.getenv("GITHUB_TOKEN"):   # 시험 실행: 카드를 미리보기 주소로만 올린다(게시 아님)
             import cardhost; print("미리보기:", cardhost.publish(out, "preview_econ", ["econ_card.png"]))
         return
+    if os.getenv("THREADS_POST") != "1":   # Threads 게시 꺼짐(12/13 Meta 앱 제한) -> API 호출 없이 정상 종료
+        print("Threads 게시 꺼짐(THREADS_POST!=1) -> 건너뜀"); os.makedirs("history", exist_ok=True)
+        open(flag, "w").write("threads-off " + dt.datetime.now(ZoneInfo("Asia/Seoul")).isoformat()); return
     import cardhost
     urls = cardhost.publish(out, f"{now:%Y%m%d}_econ", ["econ_card.png"])
     url = urls.get("econ_card.png")

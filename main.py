@@ -81,7 +81,7 @@ def publish_stage():
     if urls and pend.get("run_id") and os.path.isdir("pending/cards"):
         import cardhost
         urls = cardhost.ensure("pending/cards", pend["run_id"], urls, pend.get("patterns"))   # 게시 직전 주소 확인(없으면 재업로드)
-    if os.getenv("THREADS_ACCESS_TOKEN"):
+    if os.getenv("THREADS_POST") == "1" and os.getenv("THREADS_ACCESS_TOKEN"):   # Threads 게시 스위치(12/13 Meta 앱 제한으로 끔). 다시 켜려면 워크플로 env에 THREADS_POST: "1"
         from threads_post import post_thread
         try:
             print("Threads:", post_thread(pend["date_str"], pend["intro"], pend["issues"], link, urls, pend["page_url"]))
@@ -339,7 +339,8 @@ def main():
                 json.dump(pend, open(pp, "w", encoding="utf-8"), ensure_ascii=False)
             print("승인 대기 상태로 저장:", pend_mark); return
         if urls: urls = cardhost.ensure(cdir, run_id, urls, PAT)   # 게시 직전 주소 확인(없으면 재업로드)
-        print("Threads:", post_thread(date_str, data["intro"], issues, link, urls, page_url))
+        if os.getenv("THREADS_POST") == "1": print("Threads:", post_thread(date_str, data["intro"], issues, link, urls, page_url))
+        else: print("Threads 게시 꺼짐(THREADS_POST!=1) -> API 호출 없음")
         if os.getenv("IG_POST") == "1" and os.getenv("IG_ACCESS_TOKEN") and os.getenv("IG_USER_ID"):   # 인스타 게시는 사용자 요청(12/12)으로 중단. 다시 켜려면 워크플로 env에 IG_POST: "1"
             try:
                 import instagram_post
