@@ -1,4 +1,4 @@
-# 나라장터 사전규격·낙찰·계약 (조달청 본청(지방청 제외, 대행 건 포함) SI·SM·IT + 대형 SI·SM 30억 이상, 대전광역시 제외, 용역·공사) — 최근 7일, 조회 2026-12-13 17:12 KST
+# 나라장터 사전규격·낙찰·계약 (조달청 본청(지방청 제외, 대행 건 포함) SI·SM·IT + 대형 SI·SM 30억 이상, 대전광역시 제외, 용역·공사) — 최근 7일, 조회 2026-12-14 05:00 KST
 
 ## 사전규격 (RFP 초안·규격서) — 용역 (17건)
 - [조달청] [SM] 대전본원 정보시스템1군 운영·유지관리(2027년~2028년) / 사전규격번호 R26BD00313406 / 104,083,940,810원 / 등록일시 2026-12-08 15:20:50 / 의견마감일시 2026-12-13 23:59:00 / https://www.g2b.go.kr/pn/pnz/pnza/UntyAtchFile/downloadFile.do?bfSpecRegNo=R26BD00313406&fileType=BFDTL&fileSeq=1
@@ -11,13 +11,13 @@
 - [조달청] [SI] 27년 빅데이터 활용 분석모델 개발사업 / 사전규격번호 R26BD00313415 / 1,461,077,000원 / 등록일시 2026-12-08 15:28:47 / 의견마감일시 2026-12-13 23:59:00 / https://www.g2b.go.kr/pn/pnz/pnza/UntyAtchFile/downloadFile.do?bfSpecRegNo=R26BD00313415&fileType=BFDTL&fileSeq=1
 - [조달청] [SI·SM] 2027년 국가미세먼지정보센터 정보시스템 통합 유지관리 / 사전규격번호 R26BD00313416 / 1,232,985,200원 / 등록일시 2026-12-08 15:29:49 / 의견마감일시 2026-12-13 23:59:00 / https://www.g2b.go.kr/pn/pnz/pnza/UntyAtchFile/downloadFile.do?bfSpecRegNo=R26BD00313416&fileType=BFDTL&fileSeq=1
 - [조달청] [SI] 국가지식재산 통합 관리시스템 구축 정보화전략계획(ISP) 수립 / 사전규격번호 R26BD00312592 / 675,942,200원 / 등록일시 2026-12-07 11:18:40 / 의견마감일시 2026-12-18 23:59:00 / https://www.g2b.go.kr/pn/pnz/pnza/UntyAtchFile/downloadFile.do?bfSpecRegNo=R26BD00312592&fileType=BFDTL&fileSeq=1
-- [조달청] [SI] AI HACCP 평가관 구축 정보화전략계획(ISP) 수립 / 사전규격번호 R26BD00312447 / 665,858,600원 / 등록일시 2026-12-06 21:02:30 / 의견마감일시 2026-12-11 23:59:00 / https://www.g2b.go.kr/pn/pnz/pnza/UntyAtchFile/downloadFile.do?bfSpecRegNo=R26BD00312447&fileType=BFDTL&fileSeq=1
 - [조달청] [SI·SM] 경찰청 연계 체계 고도화를 위한 정보시스템 마스터플랜(ISMP) 수립 / 사전규격번호 R26BD00315453 / 483,958,000원 / 등록일시 2026-12-11 18:35:41 / 의견마감일시 2026-12-16 23:59:00 / https://www.g2b.go.kr/pn/pnz/pnza/UntyAtchFile/downloadFile.do?bfSpecRegNo=R26BD00315453&fileType=BFDTL&fileSeq=1
 - [조달청] [SI·SM] 2027년 홍성군 CCTV 통합관제시스템 유지관리 용역 / 사전규격번호 R26BD00313766 / 468,123,780원 / 등록일시 2026-12-09 07:52:46 / 의견마감일시 2026-12-16 23:59:00 / https://www.g2b.go.kr/pn/pnz/pnza/UntyAtchFile/downloadFile.do?bfSpecRegNo=R26BD00313766&fileType=BFDTL&fileSeq=1 / https://www.g2b.go.kr/pn/pnz/pnza/UntyAtchFile/downloadFile.do?bfSpecRegNo=R26BD00313766&fileType=BFDTL&fileSeq=2
 - [조달청] [SM] 2027년도 구름OS 기반 스마트업무 플랫폼 운영지원 용역사업 / 사전규격번호 R26BD00312989 / 403,927,000원 / 등록일시 2026-12-07 18:12:50 / 의견마감일시 2026-12-12 23:59:00 / https://www.g2b.go.kr/pn/pnz/pnza/UntyAtchFile/downloadFile.do?bfSpecRegNo=R26BD00312989&fileType=BFDTL&fileSeq=1
 - [조달청] [SM] 2027년 산림임업통계플랫폼 운영 및 유지관리사업 / 사전규격번호 R26BD00313792 / 403,685,000원 / 등록일시 2026-12-09 09:16:02 / 의견마감일시 2026-12-14 23:59:00 / https://www.g2b.go.kr/pn/pnz/pnza/UntyAtchFile/downloadFile.do?bfSpecRegNo=R26BD00313792&fileType=BFDTL&fileSeq=1 / https://www.g2b.go.kr/pn/pnz/pnza/UntyAtchFile/downloadFile.do?bfSpecRegNo=R26BD00313792&fileType=BFDTL&fileSeq=2
 - [조달청] [SM] 2027년 국토교통부 국유재산관리시스템 운영·유지관리 용역 / 사전규격번호 R26BD00312988 / 329,795,200원 / 등록일시 2026-12-07 18:12:24 / 의견마감일시 2026-12-12 23:59:00 / https://www.g2b.go.kr/pn/pnz/pnza/UntyAtchFile/downloadFile.do?bfSpecRegNo=R26BD00312988&fileType=BFDTL&fileSeq=1
 - [조달청] [SI] 보행안전 통합 DB 구축 및 보행환경 실태조사 지원 시스템 고도화사업 / 사전규격번호 R26BD00315474 / 302,849,000원 / 등록일시 2026-12-11 19:34:49 / 의견마감일시 2026-12-16 23:59:00 / https://www.g2b.go.kr/pn/pnz/pnza/UntyAtchFile/downloadFile.do?bfSpecRegNo=R26BD00315474&fileType=BFDTL&fileSeq=1
+- [조달청] [SI] 소상공인정책 연구 데이터 관리 시스템 구축 용역 / 사전규격번호 R26BD00315542 / 302,360,260원 / 등록일시 2026-12-13 17:15:49 / 의견마감일시 2026-12-18 23:59:00 / https://www.g2b.go.kr/pn/pnz/pnza/UntyAtchFile/downloadFile.do?bfSpecRegNo=R26BD00315542&fileType=BFDTL&fileSeq=1
 
 ## 사전규격 (RFP 초안·규격서) — 공사 (0건)
 - 해당 건 없음
