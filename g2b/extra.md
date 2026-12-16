@@ -1,6 +1,7 @@
-# 나라장터 사전규격·낙찰·계약 (조달청 본청(지방청 제외, 대행 건 포함) SI·SM·IT + 대형 SI·SM 30억 이상, 대전광역시 제외, 용역·공사) — 최근 7일, 조회 2026-12-17 06:21 KST
+# 나라장터 사전규격·낙찰·계약 (조달청 본청(지방청 제외, 대행 건 포함) SI·SM·IT + 대형 SI·SM 30억 이상, 대전광역시 제외, 용역·공사) — 최근 7일, 조회 2026-12-17 08:31 KST
 
-## 사전규격 (RFP 초안·규격서) — 용역 (10건)
+## 사전규격 (RFP 초안·규격서) — 용역 (11건)
+- [조달청] [SM] 2027~2029년 정보통신시스템 유지관리 용역 / 사전규격번호 R26BD00317018 / 60,532,584,920원 / 등록일시 2026-12-17 07:39:42 / 의견마감일시 2026-12-27 23:59:00 / https://www.g2b.go.kr/pn/pnz/pnza/UntyAtchFile/downloadFile.do?bfSpecRegNo=R26BD00317018&fileType=BFDTL&fileSeq=1
 - [국세청] [SI] 27년도 체납관리단 전산업무환경구축 및 전산장비 임차 용역 / 사전규격번호 R26BD00315809 / 4,270,795,030원 / 등록일시 2026-12-14 15:16:31 / 의견마감일시 2026-12-17 23:59:00 / https://www.g2b.go.kr/pn/pnz/pnza/UntyAtchFile/downloadFile.do?bfSpecRegNo=R26BD00315809&fileType=BFDTL&fileSeq=1
 - [조달청] [SM] `27~`29년도 공정거래 데이터포털(FairData)시스템 운영사업 / 사전규격번호 R26BD00316414 / 3,808,197,160원 / 등록일시 2026-12-15 17:06:40 / 의견마감일시 2026-12-20 23:59:00 / https://www.g2b.go.kr/pn/pnz/pnza/UntyAtchFile/downloadFile.do?bfSpecRegNo=R26BD00316414&fileType=BFDTL&fileSeq=1
 - [조달청] [SM] 2027년~2028년 긴급구조표준시스템 유지관리 용역 / 사전규격번호 R26BD00315743 / 2,927,690,040원 / 등록일시 2026-12-14 13:50:22 / 의견마감일시 2026-12-21 23:59:00 / https://www.g2b.go.kr/pn/pnz/pnza/UntyAtchFile/downloadFile.do?bfSpecRegNo=R26BD00315743&fileType=BFDTL&fileSeq=1
@@ -25,14 +26,13 @@
 ## 낙찰 결과 — 공사 (0건)
 - 해당 건 없음
 
-## 계약 체결 — 용역 (17건)
+## 계약 체결 — 용역 (16건)
 - [조달청] [SI] 국가 통합 바이오 빅데이터 구축 사업을 위한 유전체와 전사체 데이터 생산 및 기초분석(장기계속 3차) / 계약번호 R26TE20935635 / 42,072,864,000원 / 수요기관 한국생명공학연구원 / 체결 2026-12-15 / 업체 (주)마크로젠, (주)제이에스링크, 씨지인바이츠 주식회사, (주)테라젠바이오 / http://www.g2b.go.kr / https://www.g2b.go.kr/link/FIUA027_01/single/?ctrtNo=R26TA02161775&ctrtChgOrd=01&prcmBsneSeCd=조070002&srchName=ctrtCrst&openUrl=Y
 - [한국농어촌공사] [SI] 인도네시아 댐 안전관리 시스템 구축사업 PMC 용역 / 계약번호 R26TE20935418 / 9,711,800,000원 / 체결 2026-12-15 / 업체 주식회사 유신, 주식회사 도화엔지니어링, 주식회사 한국종합기술, (주)현대경제연구원, 주식회사 성안기술단 / http://www.g2b.go.kr / https://www.g2b.go.kr/link/FIUA027_01/single/?ctrtNo=R26TA02351544&ctrtChgOrd=01&prcmBsneSeCd=조070003&srchName=ctrtCrst&openUrl=Y
 - [조달청] 2026~2030년도 농촌진흥청 정보통신 회선 서비스 사업(2년차) / 계약번호 R26TE20982204 / 6,702,300,000원 / 수요기관 농촌진흥청 / 체결 2026-12-16 / 업체 주식회사 케이티 / http://www.g2b.go.kr / https://www.g2b.go.kr/link/FIUA027_01/single/?ctrtNo=R26TA02471656&ctrtChgOrd=00&prcmBsneSeCd=조070002&srchName=ctrtCrst&openUrl=Y
 - [한국국제협력단] [SI] 페루 이민청 이민행정서비스 개선 및 역량강화 사업 시스템 구축 PC 용역 / 계약번호 R26TE20932057 / 4,583,246,540원 / 체결 2026-12-15 / 업체 (주)비온시이노베이터, 주식회사 엘아이지시스템, 주식회사 넥스인테크놀로지 (NexIn Technology Co., Ltd.) / http://www.g2b.go.kr / https://www.g2b.go.kr/link/FIUA027_01/single/?ctrtNo=R26TA02542482&ctrtChgOrd=00&prcmBsneSeCd=조070003&srchName=ctrtCrst&openUrl=Y
 - [조달청] [SI·SM] 2027년 LX정보시스템 통합 유지관리 / 계약번호 R26TE20980156 / 3,804,900,000원 / 수요기관 한국국토정보공사 / 체결 2026-12-04 / 업체 주식회사 큐리어드, 주식회사 아이웨이, 주식회사 스패셜티, 주식회사 웨이버스 / http://www.g2b.go.kr / https://www.g2b.go.kr/link/FIUA027_01/single/?ctrtNo=R26TA02502385&ctrtChgOrd=00&prcmBsneSeCd=조070002&srchName=ctrtCrst&openUrl=Y
 - [전북특별자치도 장수군] [SM] 장수군 하수도 시스템 유지관리 용역(전체분 및 1차분) / 계약번호 R26TE20980332 / 3,780,000,000원 / 체결 2026-12-16 / 업체 주식회사 우진이엔에스 / http://www.g2b.go.kr / https://www.g2b.go.kr/link/FIUA027_01/single/?ctrtNo=R26TA02560309&ctrtChgOrd=00&prcmBsneSeCd=조070003&srchName=ctrtCrst&openUrl=Y
-- [한국교육방송공사] [SM] EBS 파일기반 방송시스템 유지보수 용역(장기계속 2차) / 계약번호 R26TE20931000 / 3,560,000,000원 / 체결 2026-12-15 / 업체 (주)유윈인포시스, 주식회사 엠비씨씨앤아이 / http://www.g2b.go.kr / https://www.g2b.go.kr/link/FIUA027_01/single/?ctrtNo=R26TA02527339&ctrtChgOrd=00&prcmBsneSeCd=조070003&srchName=ctrtCrst&openUrl=Y
 - [조달청] [SI·SM] 전산장비 통합유지보수(26~28년) 사업(2차) / 계약번호 R26TE20980516 / 3,465,500,000원 / 수요기관 공정거래위원회 / 체결 2026-12-15 / 업체 한성정보기술(주), 에스큐앤티 주식회사(SQ&amp;T Inc.) / http://www.g2b.go.kr / https://www.g2b.go.kr/link/FIUA027_01/single/?ctrtNo=R26TA02549212&ctrtChgOrd=00&prcmBsneSeCd=조070002&srchName=ctrtCrst&openUrl=Y
 - [조달청] [SI·SM] 온나라 클라우드 네이티브 시스템 2026년 통합운영 유지관리 / 계약번호 R26TE20988609 / 2,298,150,000원 / 수요기관 행정안전부 / 체결 2026-12-16 / 업체 디딤 주식회사, (주) 어빌리티시스템즈 / http://www.g2b.go.kr / https://www.g2b.go.kr/link/FIUA027_01/single/?ctrtNo=R26TA01988770&ctrtChgOrd=01&prcmBsneSeCd=조070002&srchName=ctrtCrst&openUrl=Y
 - [조달청] [SM] 2024~2026년도 글로벌지식협력단지 종합정보시스템 운영 위탁_장기4차 / 계약번호 R26TE20954772 / 2,065,400,000원 / 수요기관 재정경제부 / 체결 2026-12-15 / 업체 주식회사 진인프라, (주) 메디오피아테크 / http://www.g2b.go.kr / https://www.g2b.go.kr/link/FIUA027_01/single/?ctrtNo=R26TA02545114&ctrtChgOrd=00&prcmBsneSeCd=조070002&srchName=ctrtCrst&openUrl=Y
