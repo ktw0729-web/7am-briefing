@@ -1,19 +1,18 @@
-# 나라장터 사전규격·낙찰·계약 (조달청 본청(지방청 제외, 대행 건 포함) SI·SM·IT + 대형 SI·SM 30억 이상, 대전광역시 제외, 용역·공사) — 최근 7일, 조회 2026-12-21 07:52 KST
+# 나라장터 사전규격·낙찰·계약 (조달청 본청(지방청 제외, 대행 건 포함) SI·SM·IT + 대형 SI·SM 30억 이상, 대전광역시 제외, 용역·공사) — 최근 7일, 조회 2026-12-22 08:46 KST
 
-## 사전규격 (RFP 초안·규격서) — 용역 (21건)
+## 사전규격 (RFP 초안·규격서) — 용역 (20건)
 - [한국지역정보개발원] [SI] 차세대 지방행정공통시스템 구축 / 사전규격번호 R26BD00317363 / 153,379,819,860원 / 등록일시 2026-12-17 16:04:47 / 의견마감일시 2026-12-22 23:59:00 / https://www.g2b.go.kr/pn/pnz/pnza/UntyAtchFile/downloadFile.do?bfSpecRegNo=R26BD00317363&fileType=BFDTL&fileSeq=1 / https://www.g2b.go.kr/pn/pnz/pnza/UntyAtchFile/downloadFile.do?bfSpecRegNo=R26BD00317363&fileType=BFDTL&fileSeq=2
 - [조달청] [SM] 2027~2029년 정보통신시스템 유지관리 용역 / 사전규격번호 R26BD00317018 / 60,532,584,920원 / 등록일시 2026-12-17 07:39:42 / 의견마감일시 2026-12-27 23:59:00 / https://www.g2b.go.kr/pn/pnz/pnza/UntyAtchFile/downloadFile.do?bfSpecRegNo=R26BD00317018&fileType=BFDTL&fileSeq=1
-- [국세청] [SI] 27년도 체납관리단 전산업무환경구축 및 전산장비 임차 용역 / 사전규격번호 R26BD00315809 / 4,270,795,030원 / 등록일시 2026-12-14 15:16:31 / 의견마감일시 2026-12-17 23:59:00 / https://www.g2b.go.kr/pn/pnz/pnza/UntyAtchFile/downloadFile.do?bfSpecRegNo=R26BD00315809&fileType=BFDTL&fileSeq=1
 - [조달청] [SM] `27~`29년도 공정거래 데이터포털(FairData)시스템 운영사업 / 사전규격번호 R26BD00316414 / 3,808,197,160원 / 등록일시 2026-12-15 17:06:40 / 의견마감일시 2026-12-20 23:59:00 / https://www.g2b.go.kr/pn/pnz/pnza/UntyAtchFile/downloadFile.do?bfSpecRegNo=R26BD00316414&fileType=BFDTL&fileSeq=1
 - [중소벤처기업진흥공단] [SM] 중진공 정보시스템 운영 및 유지관리 용 / 사전규격번호 R26BD00317417 / 3,710,089,410원 / 등록일시 2026-12-17 17:05:49 / 의견마감일시 2026-12-22 23:59:00 / https://www.g2b.go.kr/pn/pnz/pnza/UntyAtchFile/downloadFile.do?bfSpecRegNo=R26BD00317417&fileType=BFDTL&fileSeq=1
 - [원광대학교] [SI·SM] 통합경비시스템 구축 및 운영 용역 / 사전규격번호 R26BD00317867 / 3,377,211,840원 / 등록일시 2026-12-18 16:41:34 / 의견마감일시 2026-12-24 10:00:00 / https://www.g2b.go.kr/pn/pnz/pnza/UntyAtchFile/downloadFile.do?bfSpecRegNo=R26BD00317867&fileType=BFDTL&fileSeq=1 / https://www.g2b.go.kr/pn/pnz/pnza/UntyAtchFile/downloadFile.do?bfSpecRegNo=R26BD00317867&fileType=BFDTL&fileSeq=2 / https://www.g2b.go.kr/pn/pnz/pnza/UntyAtchFile/downloadFile.do?bfSpecRegNo=R26BD00317867&fileType=BFDTL&fileSeq=3
 - [(주)한국가스기술공사] [SI·SM] 2027~2028년 정보시스템 통합유지관리 및 운영 용역 / 사전규격번호 R26BD00317910 / 3,368,038,405원 / 등록일시 2026-12-18 17:31:38 / 의견마감일시 2026-12-23 23:59:00 / https://www.g2b.go.kr/pn/pnz/pnza/UntyAtchFile/downloadFile.do?bfSpecRegNo=R26BD00317910&fileType=BFDTL&fileSeq=1 / https://www.g2b.go.kr/pn/pnz/pnza/UntyAtchFile/downloadFile.do?bfSpecRegNo=R26BD00317910&fileType=BFDTL&fileSeq=2
-- [조달청] [SM] 2027년~2028년 긴급구조표준시스템 유지관리 용역 / 사전규격번호 R26BD00315743 / 2,927,690,040원 / 등록일시 2026-12-14 13:50:22 / 의견마감일시 2026-12-21 23:59:00 / https://www.g2b.go.kr/pn/pnz/pnza/UntyAtchFile/downloadFile.do?bfSpecRegNo=R26BD00315743&fileType=BFDTL&fileSeq=1
 - [조달청] 2027년 생활인구 산정 빅데이터 구매사업 계약 의뢰 / 사전규격번호 R26BD00317046 / 2,081,036,400원 / 등록일시 2026-12-17 09:12:12 / 의견마감일시 2026-12-22 23:59:00 / https://www.g2b.go.kr/pn/pnz/pnza/UntyAtchFile/downloadFile.do?bfSpecRegNo=R26BD00317046&fileType=BFDTL&fileSeq=1
+- [조달청] 차세대 항공 첨단제조 실증센터 신축 공사 감독 권한대행 등 건설사업관리용역 / 사전규격번호 R26BD00318299 / 1,720,100,000원 / 등록일시 2026-12-21 16:20:22 / 의견마감일시 2026-12-27 23:59:00 / https://www.g2b.go.kr/pn/pnz/pnza/UntyAtchFile/downloadFile.do?bfSpecRegNo=R26BD00318299&fileType=BFDTL&fileSeq=1 / https://www.g2b.go.kr/pn/pnz/pnza/UntyAtchFile/downloadFile.do?bfSpecRegNo=R26BD00318299&fileType=BFDTL&fileSeq=2 / https://www.g2b.go.kr/pn/pnz/pnza/UntyAtchFile/downloadFile.do?bfSpecRegNo=R26BD00318299&fileType=BFDTL&fileSeq=3
 - [조달청] [SI·SM] 2027~2028년 행정정보시스템 통합유지보수 / 사전규격번호 R26BD00317051 / 1,587,679,600원 / 등록일시 2026-12-17 09:19:34 / 의견마감일시 2026-12-24 23:59:00 / https://www.g2b.go.kr/pn/pnz/pnza/UntyAtchFile/downloadFile.do?bfSpecRegNo=R26BD00317051&fileType=BFDTL&fileSeq=1
-- [조달청] [SM] 2027~2028년 사무용 전산장비 유지관리 / 사전규격번호 R26BD00315862 / 767,093,600원 / 등록일시 2026-12-14 16:13:45 / 의견마감일시 2026-12-19 23:59:00 / https://www.g2b.go.kr/pn/pnz/pnza/UntyAtchFile/downloadFile.do?bfSpecRegNo=R26BD00315862&fileType=BFDTL&fileSeq=1
 - [조달청] [SM] 2027년도 스마트항로표지 운영시스템 유지관리용역(긴급) / 사전규격번호 R26BD00316106 / 605,357,000원 / 등록일시 2026-12-15 09:45:10 / 의견마감일시 2026-12-20 23:59:00 / https://www.g2b.go.kr/pn/pnz/pnza/UntyAtchFile/downloadFile.do?bfSpecRegNo=R26BD00316106&fileType=BFDTL&fileSeq=1
 - [조달청] [SM] AI 기반 과기정통부 특화 행정서비스(AI-NEXT) 위탁운영 / 사전규격번호 R26BD00317820 / 572,081,120원 / 등록일시 2026-12-18 15:49:08 / 의견마감일시 2026-12-23 23:59:00 / https://www.g2b.go.kr/pn/pnz/pnza/UntyAtchFile/downloadFile.do?bfSpecRegNo=R26BD00317820&fileType=BFDTL&fileSeq=1
+- [조달청] [AI 생성]국제 금융 환율 정보 플랫폼 / 사전규격번호 R26BD00318377 / 538,000,000원 / 등록일시 2026-12-21 18:06:13 / 의견마감일시 2027-01-08 23:59:00 / https://www.g2b.go.kr/pn/pnz/pnza/UntyAtchFile/downloadFile.do?bfSpecRegNo=R26BD00318377&fileType=BFDTL&fileSeq=2 / https://www.g2b.go.kr/pn/pnz/pnza/UntyAtchFile/downloadFile.do?bfSpecRegNo=R26BD00318377&fileType=BFDTL&fileSeq=3
 - [조달청] [SI·SM] 2027년도 한국전통문화대학교 정보시스템 통합유지보수 / 사전규격번호 R26BD00316971 / 443,011,040원 / 등록일시 2026-12-16 20:06:37 / 의견마감일시 2026-12-21 23:59:00 / https://www.g2b.go.kr/pn/pnz/pnza/UntyAtchFile/downloadFile.do?bfSpecRegNo=R26BD00316971&fileType=BFDTL&fileSeq=1
 - [조달청] [SI] 차세대 공공업무시스템 구축사업 ISP / 사전규격번호 R26BD00317133 / 317,704,000원 / 등록일시 2026-12-17 10:46:40 / 의견마감일시 2026-12-22 23:59:00 / https://www.g2b.go.kr/pn/pnz/pnza/UntyAtchFile/downloadFile.do?bfSpecRegNo=R26BD00317133&fileType=BFDTL&fileSeq=1
 - [조달청] [SI·SM] 공공기관 결산시스템 운영관리 및 기능개선 / 사전규격번호 R26BD00316462 / 312,666,000원 / 등록일시 2026-12-15 17:58:21 / 의견마감일시 2026-12-20 23:59:00 / https://www.g2b.go.kr/pn/pnz/pnza/UntyAtchFile/downloadFile.do?bfSpecRegNo=R26BD00316462&fileType=BFDTL&fileSeq=1
@@ -26,15 +25,32 @@
 ## 사전규격 (RFP 초안·규격서) — 공사 (0건)
 - 해당 건 없음
 
-## 낙찰 결과 — 용역 (1건)
+## 낙찰 결과 — 용역 (6건)
+- [한국지역정보개발원] [SM] 2027년 주소정보관리시스템 유지관리 / 입찰공고번호 R26BK01910910 / 9,891,000,000원 / 낙찰업체 엘티메트릭 주식회사 / 낙찰률 100 / 개찰일시 2026-12-21 13:14:58
+- [기후에너지환경부 국립환경과학원] [SI·SM] 2027년~2029년도 환경위성센터위성시스템 통합유지관리(장기계속 1차) / 입찰공고번호 R26BK01841970 / 8,719,920,000원 / 낙찰업체 오상자이엘 주식회사 / 낙찰률 - / 개찰일시 2026-12-17 10:28:26
+- [과학기술정보통신부 우정사업본부 우정정보관리원] [SI] 통합경영관리(ERP)시스템 재구축 / 입찰공고번호 R26BK01895918 / 7,877,000,000원 / 낙찰업체 (주)빌트원 / 낙찰률 99.995 / 개찰일시 2026-12-15 13:04:32
+- [관세청] [SI] 모리셔스 전자통관시스템(RM, DW) 구축 사업 / 입찰공고번호 R26BK01810298 / 5,509,000,000원 / 낙찰업체 주식회사 씨앤아이플러스 / 낙찰률 - / 개찰일시 2026-12-16 19:35:05
+- [재단법인 한국자활복지개발원] [SI·SM] 2027~2028년 정보시스템 통합 운영관리 / 입찰공고번호 R26BK01817044 / 4,334,000,000원 / 낙찰업체 (주)온앤온정보시스템 / 낙찰률 - / 개찰일시 2026-12-14 08:34:29
 - [경기도 파주시] [SI·SM] 2027~2028년 도시정보센터 정보시스템 통합유지관리 용역 / 입찰공고번호 R26BK01809884 / 3,512,700,000원 / 낙찰업체 주식회사 유플러스아이티 / 낙찰률 - / 개찰일시 2026-12-07 13:38:41
 
 ## 낙찰 결과 — 공사 (0건)
 - 해당 건 없음
 
-## 계약 체결 — 용역 (2건)
-- [조달청] [SM] 2027년 안전신문고 시스템 유지관리 사업 / 계약번호 R26TE21142506 / 2,124,540,000원 / 수요기관 행정안전부 / 체결 2026-12-17 / 업체 (주)유라클 / http://www.g2b.go.kr / https://www.g2b.go.kr/link/FIUA027_01/single/?ctrtNo=R26TA02537655&ctrtChgOrd=00&prcmBsneSeCd=조070002&srchName=ctrtCrst&openUrl=Y
-- [조달청] 2026년~2027년 SW사업 발주·관리 현장지원 용역 / 계약번호 R26TE21140493 / 1,950,000,000원 / 수요기관 정보통신산업진흥원 / 체결 2026-12-18 / 업체 (유)프라이스워터하우스쿠퍼스컨설팅 / http://www.g2b.go.kr / https://www.g2b.go.kr/link/FIUA027_01/single/?ctrtNo=R26TA02543777&ctrtChgOrd=00&prcmBsneSeCd=조070002&srchName=ctrtCrst&openUrl=Y
+## 계약 체결 — 용역 (14건)
+- [조달청] 클라우드융합서비스_삼성에스디에스_Brity Works & Copilot(중앙행정 및 공공) / 계약번호 R26TE21151110 / 30,000,000,000원 / 수요기관 각 수요기관 / 체결 2026-12-21 / 업체 삼성에스디에스 주식회사 / http://www.g2b.go.kr / https://www.g2b.go.kr/link/FIUA027_01/single/?ctrtNo=R26TA02266752&ctrtChgOrd=03&prcmBsneSeCd=조070002&srchName=ctrtCrst&openUrl=Y
+- [조달청] [SI·SM] 2026 ~ 2027년 소방정보시스템 통합유지관리(장기계속 2차) / 계약번호 R26TE21158387 / 10,822,889,000원 / 수요기관 소방청 / 체결 2026-12-21 / 업체 주식회사 에스디시스템, (주)위니텍, 주식회사 아이티센글로벌 / http://www.g2b.go.kr / https://www.g2b.go.kr/link/FIUA027_01/single/?ctrtNo=R26TA02571689&ctrtChgOrd=00&prcmBsneSeCd=조070002&srchName=ctrtCrst&openUrl=Y
+- [조달청] [SI·SM] 2025~2027년 공공업무시스템 유지ㆍ운영관리 및 기능개선_장기3차 / 계약번호 R26TE21175086 / 5,082,000,000원 / 수요기관 재정경제부 / 체결 2026-12-21 / 업체 주식회사 새올정보기술, (주)이지코드 / http://www.g2b.go.kr / https://www.g2b.go.kr/link/FIUA027_01/single/?ctrtNo=R26TA02575733&ctrtChgOrd=00&prcmBsneSeCd=조070002&srchName=ctrtCrst&openUrl=Y
+- [조달청] [SI·SM] 2027~2028년 충남교육정보시스템 통합 유지관리 / 계약번호 R26TE21172556 / 3,297,800,000원 / 수요기관 충청남도교육청 충청남도교육청교육과정평가정보원 / 체결 2026-12-21 / 업체 주식회사 소프트아이텍, (주)비온시이노베이터, 주식회사 드림정보 / http://www.g2b.go.kr / https://www.g2b.go.kr/link/FIUA027_01/single/?ctrtNo=R26TA02567347&ctrtChgOrd=00&prcmBsneSeCd=조070002&srchName=ctrtCrst&openUrl=Y
+- [경기주택도시공사] [SI] 경기용인 플랫폼시티 도시개발사업(2공구) 건설폐기물(폐콘크리트, 건설폐재류) 처리용역 / 계약번호 R26TE21146082 / 3,280,530,000원 / 체결 2026-12-21 / 업체 신화환경개발 주식회사 / http://www.g2b.go.kr / https://www.g2b.go.kr/link/FIUA027_01/single/?ctrtNo=2024010FBA5_5&ctrtChgOrd=02&prcmBsneSeCd=조070003&srchName=ctrtCrst&openUrl=Y
+- [조달청] 디지털서비스_에이클라우드_네이버클라우드플랫폼(공공기관용)(IaaS) / 계약번호 R26TE21150980 / 1,650,000,000원 / 수요기관 각 수요기관 / 체결 2026-12-21 / 업체 (주)에이클라우드 / http://www.g2b.go.kr / https://www.g2b.go.kr/link/FIUA027_01/single/?ctrtNo=R25TA00538822&ctrtChgOrd=01&prcmBsneSeCd=조070002&srchName=ctrtCrst&openUrl=Y
+- [조달청] 독립유공자 포상 기록철 전산화 사업(장기 2차) / 계약번호 R26TE21158411 / 1,351,900,000원 / 수요기관 국가보훈부 / 체결 2026-12-21 / 업체 (주)나라지식정보, 주식회사 케이데이터 / http://www.g2b.go.kr / https://www.g2b.go.kr/link/FIUA027_01/single/?ctrtNo=R26TA02575863&ctrtChgOrd=00&prcmBsneSeCd=조070002&srchName=ctrtCrst&openUrl=Y
+- [조달청] [SI·SM] 원자력통제이행 통합정보화시스템 유지관리 / 계약번호 R26TE21149101 / 765,500,000원 / 수요기관 한국원자력통제기술원 / 체결 2026-12-21 / 업체 주식회사 세이소프트 / http://www.g2b.go.kr / https://www.g2b.go.kr/link/FIUA027_01/single/?ctrtNo=R26TA02578962&ctrtChgOrd=00&prcmBsneSeCd=조070002&srchName=ctrtCrst&openUrl=Y
+- [조달청] [SI] 기상정보제공 시스템 네트워크 회선 증설 구축사업(2차년도) / 계약번호 R26TE21159032 / 603,075,000원 / 수요기관 한국기상산업기술원 / 체결 2026-12-16 / 업체 주식회사 엘지유플러스 / http://www.g2b.go.kr / https://www.g2b.go.kr/link/FIUA027_01/single/?ctrtNo=R26TA02553360&ctrtChgOrd=00&prcmBsneSeCd=조070002&srchName=ctrtCrst&openUrl=Y
+- [조달청] 2026년 노후 교육포털시스템 교체 / 계약번호 R26TE21172652 / 592,900,000원 / 수요기관 세종특별자치시교육청 세종특별자치시교육청교육원 / 체결 2026-12-18 / 업체 케이엘정보통신 주식회사 / http://www.g2b.go.kr / https://www.g2b.go.kr/link/FIUA027_01/single/?ctrtNo=R26TA02573796&ctrtChgOrd=00&prcmBsneSeCd=조070002&srchName=ctrtCrst&openUrl=Y
+- [조달청] [SI] 정보통신 인프라 노후 장비 교체 및 백업시스템 구축 / 계약번호 R26TE21179946 / 572,861,300원 / 수요기관 태권도진흥재단 / 체결 2026-12-14 / 업체 유한회사 시원 / http://www.g2b.go.kr / https://www.g2b.go.kr/link/FIUA027_01/single/?ctrtNo=R26TA02547633&ctrtChgOrd=00&prcmBsneSeCd=조070002&srchName=ctrtCrst&openUrl=Y
+- [조달청] 27년 AI 위협탐지 대응 실무인력 양성 / 계약번호 R26TE21152548 / 470,000,000원 / 수요기관 한국인터넷진흥원 / 체결 2026-12-18 / 업체 (주)한국정보보호교육센터, 주식회사 시큐리티콘텐츠허브 / http://www.g2b.go.kr / https://www.g2b.go.kr/link/FIUA027_01/single/?ctrtNo=R26TA02533283&ctrtChgOrd=00&prcmBsneSeCd=조070002&srchName=ctrtCrst&openUrl=Y
+- [조달청] [SI·SM] 전승지원통합플랫폼 시스템 유지관리 및 운영(2차) / 계약번호 R26TE21151319 / 420,400,000원 / 수요기관 국가유산청 / 체결 2026-12-21 / 업체 근남정보기술 주식회사 / http://www.g2b.go.kr / https://www.g2b.go.kr/link/FIUA027_01/single/?ctrtNo=R26TA02569494&ctrtChgOrd=00&prcmBsneSeCd=조070002&srchName=ctrtCrst&openUrl=Y
+- [조달청] [SM] 2027년 기상융합정보시스템 운영 및 유지관리 / 계약번호 R26TE21149332 / 378,400,000원 / 수요기관 기상청 / 체결 2026-12-21 / 업체 주식회사 에이다루트 / http://www.g2b.go.kr / https://www.g2b.go.kr/link/FIUA027_01/single/?ctrtNo=R26TA02583000&ctrtChgOrd=00&prcmBsneSeCd=조070002&srchName=ctrtCrst&openUrl=Y
 
 ## 계약 체결 — 공사 (0건)
 - 해당 건 없음
