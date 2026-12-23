@@ -1,4 +1,4 @@
-# 나라장터 사전규격·낙찰·계약 (조달청 본청(지방청 제외, 대행 건 포함) SI·SM·IT + 대형 SI·SM 30억 이상, 대전광역시 제외, 용역·공사) — 최근 7일, 조회 2026-12-23 07:20 KST
+# 나라장터 사전규격·낙찰·계약 (조달청 본청(지방청 제외, 대행 건 포함) SI·SM·IT + 대형 SI·SM 30억 이상, 대전광역시 제외, 용역·공사) — 최근 7일, 조회 2026-12-23 08:58 KST
 
 ## 사전규격 (RFP 초안·규격서) — 용역 (18건)
 - [한국지역정보개발원] [SI] 차세대 지방행정공통시스템 구축 / 사전규격번호 R26BD00317363 / 153,379,819,860원 / 등록일시 2026-12-17 16:04:47 / 의견마감일시 2026-12-22 23:59:00 / https://www.g2b.go.kr/pn/pnz/pnza/UntyAtchFile/downloadFile.do?bfSpecRegNo=R26BD00317363&fileType=BFDTL&fileSeq=1 / https://www.g2b.go.kr/pn/pnz/pnza/UntyAtchFile/downloadFile.do?bfSpecRegNo=R26BD00317363&fileType=BFDTL&fileSeq=2
@@ -23,7 +23,7 @@
 ## 사전규격 (RFP 초안·규격서) — 공사 (0건)
 - 해당 건 없음
 
-## 낙찰 결과 — 용역 (14건)
+## 낙찰 결과 — 용역 (13건)
 - [농림수산식품교육문화정보원] [SI·SM] 2027~2028년 차세대농업농촌통합정보시스템 운영 및 유지관리 / 입찰공고번호 R26BK01763231 / 16,220,000,000원 / 낙찰업체 주식회사 인포벨리코리아 / 낙찰률 - / 개찰일시 2026-11-24 17:50:41
 - [한국지역정보개발원] [SM] 2027년 표준지방인사정보시스템 등 유지관리 / 입찰공고번호 R26BK01907535 / 10,242,800,000원 / 낙찰업체 주식회사 아이티센엔텍 / 낙찰률 99.999 / 개찰일시 2026-12-22 12:41:11
 - [한국지역정보개발원] [SM] 2027년 주소정보관리시스템 유지관리 / 입찰공고번호 R26BK01910910 / 9,891,000,000원 / 낙찰업체 엘티메트릭 주식회사 / 낙찰률 100 / 개찰일시 2026-12-21 13:14:58
@@ -37,12 +37,11 @@
 - [학교법인한국폴리텍] [SI·SM] 정보시스템 통합 유지보수 사업 용역(장기계속) / 입찰공고번호 R26BK01906244 / 4,828,930,000원 / 낙찰업체 (주)디엠아이시스템즈 / 낙찰률 100 / 개찰일시 2026-12-22 12:48:16
 - [한국지역정보개발원] [SM] 2027년 주민등록시스템 운영 및 유지관리 / 입찰공고번호 R26BK01912332 / 4,495,000,000원 / 낙찰업체 (주)비인텍 / 낙찰률 99.964 / 개찰일시 2026-12-22 15:31:32
 - [재단법인 한국자활복지개발원] [SI·SM] 2027~2028년 정보시스템 통합 운영관리 / 입찰공고번호 R26BK01817044 / 4,334,000,000원 / 낙찰업체 (주)온앤온정보시스템 / 낙찰률 - / 개찰일시 2026-12-14 08:34:29
-- [경기도 파주시] [SI·SM] 2027~2028년 도시정보센터 정보시스템 통합유지관리 용역 / 입찰공고번호 R26BK01809884 / 3,512,700,000원 / 낙찰업체 주식회사 유플러스아이티 / 낙찰률 - / 개찰일시 2026-12-07 13:38:41
 
 ## 낙찰 결과 — 공사 (0건)
 - 해당 건 없음
 
-## 계약 체결 — 용역 (29건)
+## 계약 체결 — 용역 (28건)
 - [조달청] [SI] 차세대 농업농촌통합정보시스템 구축 사업(4차) / 계약번호 R26TE21247456 / 58,707,413,000원 / 수요기관 농림축산식품부 / 체결 2026-12-22 / 업체 주식회사 엘지씨엔에스, 한국정보산업협동조합, 주식회사 소프트아이텍, 주식회사 유큐브 / http://www.g2b.go.kr / https://www.g2b.go.kr/link/FIUA027_01/single/?ctrtNo=R26TA02579825&ctrtChgOrd=00&prcmBsneSeCd=조070002&srchName=ctrtCrst&openUrl=Y
 - [조달청] 클라우드융합서비스_삼성에스디에스_Brity Works & Copilot(중앙행정 및 공공) / 계약번호 R26TE21151110 / 30,000,000,000원 / 수요기관 각 수요기관 / 체결 2026-12-21 / 업체 삼성에스디에스 주식회사 / http://www.g2b.go.kr / https://www.g2b.go.kr/link/FIUA027_01/single/?ctrtNo=R26TA02266752&ctrtChgOrd=03&prcmBsneSeCd=조070002&srchName=ctrtCrst&openUrl=Y
 - [조달청] [SI] 국가융합망 전환을 위한 정보통신망 구축 사업자 선정 / 계약번호 R26TE21223727 / 13,399,999,910원 / 수요기관 고용노동부 / 체결 2026-12-21 / 업체 에스케이브로드밴드 주식회사 / http://www.g2b.go.kr / https://www.g2b.go.kr/link/FIUA027_01/single/?ctrtNo=R26TA02582333&ctrtChgOrd=00&prcmBsneSeCd=조070002&srchName=ctrtCrst&openUrl=Y
@@ -51,7 +50,6 @@
 - [한국광해광업공단] [SI·SM] 정보시스템 및 IT인프라 통합유지보수 용역(2025~2027) 3차년도 / 계약번호 R26TE21218842 / 10,171,972,818원 / 체결 2026-12-22 / 업체 주식회사코넥, 굿모닝아이텍 주식회사 / http://www.g2b.go.kr / https://www.g2b.go.kr/link/FIUA027_01/single/?ctrtNo=R26TA02559912&ctrtChgOrd=00&prcmBsneSeCd=조070003&srchName=ctrtCrst&openUrl=Y
 - [식품의약품안전처] [SI·SM] 2026년 마약류통합관리시스템 구축·운영 위탁사업 / 계약번호 R26TE21218903 / 6,627,000,000원 / 체결 2026-12-18 / 업체 한국의약품안전관리원 / http://www.g2b.go.kr / https://www.g2b.go.kr/link/FIUA027_01/single/?ctrtNo=R25TA01289563&ctrtChgOrd=01&prcmBsneSeCd=조070003&srchName=ctrtCrst&openUrl=Y
 - [조달청] [SI·SM] 2025~2027년 공공업무시스템 유지ㆍ운영관리 및 기능개선_장기3차 / 계약번호 R26TE21175086 / 5,082,000,000원 / 수요기관 재정경제부 / 체결 2026-12-21 / 업체 주식회사 새올정보기술, (주)이지코드 / http://www.g2b.go.kr / https://www.g2b.go.kr/link/FIUA027_01/single/?ctrtNo=R26TA02575733&ctrtChgOrd=00&prcmBsneSeCd=조070002&srchName=ctrtCrst&openUrl=Y
-- [한국국제협력단] [SI] 우간다 뮬라고 국립전원병원 통합 의료정보시스템 구축을 통한 디지털 전환 사업 PMC 용역 / 계약번호 R26TE21217137 / 4,439,877,410원 / 체결 2026-12-18 / 업체 주식회사 비트컴퓨터, 주식회사 한국아이티컨설팅 / http://www.g2b.go.kr / https://www.g2b.go.kr/link/FIUA027_01/single/?ctrtNo=R26TA02546681&ctrtChgOrd=00&prcmBsneSeCd=조070003&srchName=ctrtCrst&openUrl=Y
 - [조달청] [SM] 보건복지부 행정정보시스템 운영 및 유지관리 / 계약번호 R26TE21225911 / 4,352,040,000원 / 수요기관 보건복지부 / 체결 2026-12-22 / 업체 주식회사 이룸, 세림디에스지 주식회사 / http://www.g2b.go.kr / https://www.g2b.go.kr/link/FIUA027_01/single/?ctrtNo=R26TA02581389&ctrtChgOrd=00&prcmBsneSeCd=조070002&srchName=ctrtCrst&openUrl=Y
 - [조달청] [SI·SM] 2027~2028년 충남교육정보시스템 통합 유지관리 / 계약번호 R26TE21172556 / 3,297,800,000원 / 수요기관 충청남도교육청 충청남도교육청교육과정평가정보원 / 체결 2026-12-21 / 업체 주식회사 소프트아이텍, (주)비온시이노베이터, 주식회사 드림정보 / http://www.g2b.go.kr / https://www.g2b.go.kr/link/FIUA027_01/single/?ctrtNo=R26TA02567347&ctrtChgOrd=00&prcmBsneSeCd=조070002&srchName=ctrtCrst&openUrl=Y
 - [조달청] [SI·SM] 2027-2029 사이버교육시스템 통합유지관리 용역 / 계약번호 R26TE21223586 / 1,690,960,000원 / 수요기관 법무부 법무연수원 / 체결 2026-12-22 / 업체 주식회사 아이티룩스 / http://www.g2b.go.kr / https://www.g2b.go.kr/link/FIUA027_01/single/?ctrtNo=R26TA02578725&ctrtChgOrd=00&prcmBsneSeCd=조070002&srchName=ctrtCrst&openUrl=Y
