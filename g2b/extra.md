@@ -1,4 +1,4 @@
-# 나라장터 사전규격·낙찰·계약 (조달청 본청(지방청 제외, 대행 건 포함) SI·SM·IT + 대형 SI·SM 30억 이상, 대전광역시 제외, 용역·공사) — 최근 7일, 조회 2026-12-25 07:09 KST
+# 나라장터 사전규격·낙찰·계약 (조달청 본청(지방청 제외, 대행 건 포함) SI·SM·IT + 대형 SI·SM 30억 이상, 대전광역시 제외, 용역·공사) — 최근 7일, 조회 2026-12-25 08:48 KST
 
 ## 사전규격 (RFP 초안·규격서) — 용역 (17건)
 - [한국도로공사] [SM] 2027~2028년 부산울산고속도로 정보통신시설 유지관리 엔지니어링 사업 / 사전규격번호 R26BD00319360 / 4,503,000,000원 / 등록일시 2026-12-23 16:27:08 / 의견마감일시 2026-12-26 17:00:00
@@ -40,8 +40,9 @@
 ## 낙찰 결과 — 공사 (0건)
 - 해당 건 없음
 
-## 계약 체결 — 용역 (35건)
+## 계약 체결 — 용역 (36건)
 - [조달청] 디지털서비스_네이버클라우드_정부 네이버웍스 / 계약번호 R26TE21394695 / 100,000,000,000원 / 수요기관 각 수요기관 / 체결 2026-12-24 / 업체 네이버클라우드 주식회사 / http://www.g2b.go.kr / https://www.g2b.go.kr/link/FIUA027_01/single/?ctrtNo=R26TA02400353&ctrtChgOrd=01&prcmBsneSeCd=조070002&srchName=ctrtCrst&openUrl=Y
+- [한국국제협력단] [SI] 우즈베키스탄 AI 기반 법률서비스 환경 구축 및 한-우 법센터 건립사업 PMC 용역 / 계약번호 R26TE21299461 / 6,523,198,640원 / 체결 2026-12-18 / 업체 (주)비진테크놀러지, 아주대학교 산학협력단, 주식회사 인텔리콘연구소 / http://www.g2b.go.kr / https://www.g2b.go.kr/link/FIUA027_01/single/?ctrtNo=R26TA02551919&ctrtChgOrd=00&prcmBsneSeCd=조070003&srchName=ctrtCrst&openUrl=Y
 - [부산교통공사] [SI·SM] 정보시스템 통합유지관리 용역 / 계약번호 R26TE21379470 / 5,148,000,000원 / 체결 2026-12-24 / 업체 앤시정보기술주식회사 / http://www.g2b.go.kr / https://www.g2b.go.kr/link/FIUA027_01/single/?ctrtNo=R26TA02600541&ctrtChgOrd=00&prcmBsneSeCd=조070003&srchName=ctrtCrst&openUrl=Y
 - [조달청] [SM] 27~28년 취업 후 학자금 상환 전산시스템 운영 및 유지관리 / 계약번호 R26TE21391705 / 4,572,000,000원 / 수요기관 국세청 / 체결 2026-12-24 / 업체 나날에스엠아이(주) / http://www.g2b.go.kr / https://www.g2b.go.kr/link/FIUA027_01/single/?ctrtNo=R26TA02578878&ctrtChgOrd=00&prcmBsneSeCd=조070002&srchName=ctrtCrst&openUrl=Y
 - [조달청] [SI·SM] 2025~2026년 문화체육관광부 정보시스템 통합유지운영 / 계약번호 R26TE21297270 / 4,353,937,500원 / 수요기관 문화체육관광부 / 체결 2026-12-22 / 업체 (주)아이티뱅크, 세림디에스지 주식회사 / http://www.g2b.go.kr / https://www.g2b.go.kr/link/FIUA027_01/single/?ctrtNo=R25TA01239557&ctrtChgOrd=01&prcmBsneSeCd=조070002&srchName=ctrtCrst&openUrl=Y
